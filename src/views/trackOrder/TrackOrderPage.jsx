@@ -1,11 +1,21 @@
 
 "use client";
 
-import { Suspense, useCallback, useEffect, useState } from "react";
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+
 import { useSearchParams } from "next/navigation";
+import { io } from "socket.io-client";
+
 import DeliveryTracker from "./sections/DeliveryTracker";
 import OrderStatus from "./sections/OrderStatus";
 import DeliveryInfo from "./sections/DeliveryInfo";
+
 import api from "@/api/axios";
 
 function TrackOrderContent() {
@@ -14,42 +24,234 @@ function TrackOrderContent() {
 
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
+  const [lastUpdated, setLastUpdated] = useState(null);
 
-  const fetchOrder = useCallback(async () => {
+  const [liveConnected, setLiveConnected] = useState(false);
+  const [notification, setNotification] = useState("");
+
+  const orderRef = useRef(null);
+  const requestInProgressRef = useRef(false);
+  const controllerRef = useRef(null);
+  const socketRef = useRef(null);
+
+  orderRef.current = order;
+
+  // FETCH ORDER
+  const fetchOrder = useCallback(async (initialLoad = false) => {
     if (!orderId) {
       setError("Order ID not found. Please open tracking from My Orders.");
       setLoading(false);
       return;
     }
 
-    try {
-      setLoading(true);
-      setError("");
+    if (requestInProgressRef.current) return;
 
-      const { data } = await api.get(`/user/orders/${orderId}`);
+    requestInProgressRef.current = true;
+
+    const controller = new AbortController();
+    controllerRef.current = controller;
+
+    try {
+      if (initialLoad && !orderRef.current) {
+        setLoading(true);
+      }
+
+      const { data } = await api.get(
+        `/user/orders/${orderId}/tracking`,
+        { signal: controller.signal }
+      );
 
       if (!data.success) {
         throw new Error(data.message || "Unable to fetch order details");
       }
 
-      setOrder(data.order || data.data);
+      const updatedOrder = data.order || data.data;
+
+      if (!updatedOrder) {
+        throw new Error("Order details not found.");
+      }
+
+      setOrder(updatedOrder);
+      orderRef.current = updatedOrder;
+
+      setError("");
+      setLastUpdated(new Date());
     } catch (err) {
-      setError(
+      if (
+        err.name === "CanceledError" ||
+        err.code === "ERR_CANCELED"
+      ) {
+        return;
+      }
+
+      const message =
         err.response?.data?.message ||
-          err.message ||
-          "Unable to load order details"
-      );
+        err.message ||
+        "Unable to load order details";
+
+      if (!orderRef.current) {
+        setError(message);
+      }
     } finally {
+      requestInProgressRef.current = false;
+
+      if (controllerRef.current === controller) {
+        controllerRef.current = null;
+      }
+
       setLoading(false);
+      setRefreshing(false);
     }
   }, [orderId]);
 
+  // INITIAL FETCH
   useEffect(() => {
-    fetchOrder();
+    fetchOrder(true);
+
+    return () => {
+      controllerRef.current?.abort();
+      controllerRef.current = null;
+      requestInProgressRef.current = false;
+    };
   }, [fetchOrder]);
 
-  if (loading) {
+  // SOCKET CONNECTION
+  useEffect(() => {
+    if (!orderId) return;
+
+    const token = localStorage.getItem("userToken");
+
+    if (!token) {
+      console.error("Customer authentication token not found");
+      setLiveConnected(false);
+      return;
+    }
+
+    const socketUrl = (
+      process.env.NEXT_PUBLIC_API_URL || ""
+    ).replace(/\/api\/?$/, "");
+
+    if (!socketUrl) {
+      console.error("Socket URL is missing");
+      return;
+    }
+
+    const socket = io(socketUrl, {
+      autoConnect: false,
+      auth: { token },
+      reconnection: true,
+      reconnectionAttempts: 10,
+      reconnectionDelay: 1000,
+    });
+
+    socketRef.current = socket;
+
+    // COMMON EVENT HANDLER
+    const handleOrderUpdate = (update, eventType) => {
+      console.log(`CUSTOMER ${eventType} EVENT:`, update);
+
+      setOrder((previousOrder) => {
+        if (!previousOrder) return previousOrder;
+
+        const updatedOrder = {
+          ...previousOrder,
+          ...update,
+          deliveryPartner: {
+            ...(previousOrder.deliveryPartner || {}),
+            ...(update.deliveryPartner || {}),
+          },
+        };
+
+        orderRef.current = updatedOrder;
+        return updatedOrder;
+      });
+
+      setLastUpdated(new Date());
+
+      if (eventType === "accepted") {
+        setNotification("Your delivery partner has accepted your order!");
+      }
+
+      if (eventType === "status-updated") {
+        setNotification(
+          `Your order status is now: ${update.orderStatus}`
+        );
+      }
+
+      if (eventType === "location-updated") {
+        console.log("Delivery partner location updated");
+      }
+    };
+
+    // CONNECT
+    socket.on("connect", () => {
+      console.log("Customer tracking socket connected:", socket.id);
+
+      setLiveConnected(true);
+
+      socket.emit("order:join", orderId, (result) => {
+        if (!result?.success) {
+          console.error("Order room join failed:", result?.message);
+        } else {
+          console.log("Customer successfully joined order room:", orderId);
+        }
+      });
+    });
+
+    // CONNECTION ERROR
+    socket.on("connect_error", (err) => {
+      console.error("Socket connection error:", err.message);
+      setLiveConnected(false);
+    });
+
+    // DISCONNECT
+    socket.on("disconnect", (reason) => {
+      console.log("Customer tracking socket disconnected:", reason);
+      setLiveConnected(false);
+    });
+
+    // EVENTS
+    socket.on("order:accepted", (data) => {
+      handleOrderUpdate(data, "accepted");
+    });
+
+    socket.on("order:status-updated", (data) => {
+      handleOrderUpdate(data, "status-updated");
+    });
+
+    socket.on("order:location-updated", (data) => {
+      handleOrderUpdate(data, "location-updated");
+    });
+
+    socket.connect();
+
+    return () => {
+      socket.off("connect");
+      socket.off("connect_error");
+      socket.off("disconnect");
+
+      socket.off("order:accepted");
+      socket.off("order:status-updated");
+      socket.off("order:location-updated");
+
+      socket.disconnect();
+      socketRef.current = null;
+      setLiveConnected(false);
+    };
+  }, [orderId]);
+
+  // MANUAL REFRESH
+  const handleManualRefresh = () => {
+    if (requestInProgressRef.current) return;
+
+    setRefreshing(true);
+    fetchOrder(false);
+  };
+
+  // LOADING
+  if (loading && !order) {
     return (
       <main className="min-h-screen bg-[#F8FAF5] pt-28 pb-20 flex items-center justify-center">
         <div className="text-center">
@@ -60,7 +262,8 @@ function TrackOrderContent() {
     );
   }
 
-  if (error || !order) {
+  // ERROR
+  if (error && !order) {
     return (
       <main className="min-h-screen bg-[#F8FAF5] pt-28 pb-20 flex items-center justify-center px-5">
         <div className="bg-white rounded-3xl shadow-sm p-8 text-center max-w-md w-full">
@@ -68,12 +271,10 @@ function TrackOrderContent() {
             Unable to Track Order
           </h2>
 
-          <p className="text-gray-500 mt-3">
-            {error || "Order details not found."}
-          </p>
+          <p className="text-gray-500 mt-3">{error}</p>
 
           <button
-            onClick={fetchOrder}
+            onClick={() => fetchOrder(true)}
             className="mt-6 bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-xl font-semibold"
           >
             Try Again
@@ -83,16 +284,32 @@ function TrackOrderContent() {
     );
   }
 
+  if (!order) return null;
+
+  const partner = order.deliveryPartner || {};
+
+  const isPartnerAssigned = Boolean(
+    partner.partnerId &&
+    partner.assignmentStatus !== "Unassigned"
+  );
+
+  const isPartnerLocationAvailable =
+    partner.trackingLatitude !== null &&
+    partner.trackingLatitude !== undefined &&
+    partner.trackingLongitude !== null &&
+    partner.trackingLongitude !== undefined;
+
   return (
     <main className="min-h-screen bg-[#F8FAF5] pt-28 pb-20">
       <div className="max-w-7xl mx-auto px-5">
 
+        {/* HEADER */}
         <div className="text-center mb-12">
           <span className="bg-green-100 text-green-700 px-4 py-2 rounded-full font-semibold">
             Order Tracking
           </span>
 
-          <h1 className="mt-5 text-5xl font-bold text-gray-900">
+          <h1 className="mt-5 text-4xl sm:text-5xl font-bold text-gray-900">
             Track Your Order
           </h1>
 
@@ -103,8 +320,90 @@ function TrackOrderContent() {
           <p className="mt-3 text-sm text-gray-500">
             Order ID: {order.orderNumber || order._id}
           </p>
+
+          {/* CONNECTION */}
+          <div className="flex items-center justify-center gap-2 mt-4">
+            <span
+              className={`h-2.5 w-2.5 rounded-full ${
+                liveConnected ? "bg-green-500" : "bg-orange-400"
+              }`}
+            />
+
+            <span className={`text-xs font-medium ${
+              liveConnected ? "text-green-700" : "text-orange-600"
+            }`}>
+              {liveConnected
+                ? "Live tracking connected"
+                : "Live tracking unavailable"}
+            </span>
+          </div>
+
+          {lastUpdated && (
+            <p className="text-xs text-gray-400 mt-2">
+              Last updated: {lastUpdated.toLocaleTimeString("en-IN")}
+            </p>
+          )}
         </div>
 
+        {/* NOTIFICATION */}
+        {notification && (
+          <div className="max-w-3xl mx-auto mb-8 bg-green-50 border border-green-200 rounded-2xl p-4 flex items-center justify-between gap-4">
+            <p className="text-sm font-semibold text-green-800">
+              🔔 {notification}
+            </p>
+
+            <button
+              onClick={() => setNotification("")}
+              className="text-green-700 font-bold text-lg"
+              aria-label="Dismiss notification"
+            >
+              ×
+            </button>
+          </div>
+        )}
+
+        {/* PARTNER NOT ASSIGNED */}
+        {!isPartnerAssigned && (
+          <div className="max-w-4xl mx-auto mb-8 bg-white border border-orange-200 rounded-3xl p-6 sm:p-8 shadow-sm">
+            <div className="flex items-start gap-4">
+              <div className="w-14 h-14 shrink-0 rounded-2xl bg-orange-50 flex items-center justify-center text-2xl">
+                🛵
+              </div>
+
+              <div>
+                <h2 className="text-xl font-bold text-gray-900">
+                  Finding a delivery partner
+                </h2>
+
+                <p className="text-gray-600 text-sm mt-2 leading-6">
+                  Your order has been placed successfully. We are waiting
+                  for a delivery partner to be assigned. Partner details
+                  and live location will appear here once assigned.
+                </p>
+
+                <span className="inline-flex mt-4 px-3 py-1.5 rounded-full bg-orange-50 text-orange-700 text-xs font-bold">
+                  {partner.assignmentStatus || "Unassigned"}
+                </span>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* PARTNER ASSIGNED BUT LOCATION NOT AVAILABLE */}
+        {isPartnerAssigned && !isPartnerLocationAvailable && (
+          <div className="max-w-4xl mx-auto mb-8 bg-white border border-blue-200 rounded-3xl p-6 shadow-sm">
+            <h2 className="text-lg font-bold text-gray-900">
+              Delivery partner assigned
+            </h2>
+
+            <p className="text-sm text-gray-600 mt-2">
+              {partner.name || "Your delivery partner"} has been assigned.
+              Live location will appear once the partner starts sharing GPS.
+            </p>
+          </div>
+        )}
+
+        {/* TRACKING CONTENT */}
         <div className="grid lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2">
             <DeliveryTracker order={order} />
@@ -116,15 +415,16 @@ function TrackOrderContent() {
           </div>
         </div>
 
+        {/* REFRESH */}
         <div className="flex justify-center mt-8">
           <button
-            onClick={fetchOrder}
-            className="bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 px-6 py-3 rounded-xl font-semibold"
+            onClick={handleManualRefresh}
+            disabled={refreshing}
+            className="bg-white border border-gray-200 hover:bg-gray-50 disabled:opacity-60 text-gray-700 px-6 py-3 rounded-xl font-semibold transition"
           >
-            Refresh Order Status
+            {refreshing ? "Refreshing..." : "Refresh Order Status"}
           </button>
         </div>
-
       </div>
     </main>
   );

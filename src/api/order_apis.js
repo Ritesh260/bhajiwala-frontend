@@ -36,10 +36,10 @@ export const cancelOrder = async (orderId, cancelData = {}) => {
   return data;
 };
 
-// GET: Order tracking
+// GET: Live order tracking
 export const getOrderTracking = async (orderId) => {
   const { data } = await api.get(
-    `/user/orders/${orderId}`
+    `/user/orders/${orderId}/tracking`
   );
 
   return data;
