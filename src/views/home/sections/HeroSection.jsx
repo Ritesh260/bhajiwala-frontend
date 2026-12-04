@@ -4,7 +4,7 @@ import { ArrowRight, ShoppingBag, Star } from "lucide-react";
 
 export default function HeroSection() {
   return (
-    <section className="bg-[#F8FAF5] pt-36 pb-24">
+    <section className="bg-[#F8FAF5] pt-48 md:pt-36 pb-24">
       <div className="max-w-7xl mx-auto px-6">
 
         <div className="grid lg:grid-cols-2 gap-14 items-center">

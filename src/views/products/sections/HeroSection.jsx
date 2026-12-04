@@ -4,7 +4,7 @@ import { ChevronRight, ShoppingBasket, Leaf } from "lucide-react";
 
 export default function HeroSection() {
   return (
-    <section className="relative overflow-hidden bg-[#F8FAF5] pt-24 pb-16 sm:pt-28 sm:pb-20">
+    <section className="relative overflow-hidden bg-[#F8FAF5] pt-48 md:pt-36 pb-24 lg:pb-28">
       <div className="absolute top-0 right-0 w-[450px] h-[450px] bg-green-100 rounded-full blur-3xl opacity-70"></div>
       <div className="absolute bottom-0 left-0 w-[350px] h-[350px] bg-emerald-100 rounded-full blur-3xl opacity-70"></div>
 

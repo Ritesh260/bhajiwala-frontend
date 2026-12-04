@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
@@ -167,12 +166,12 @@ export default function WishlistPage() {
   // Loading screen
   if (authLoading || loading) {
     return (
-      <main className="min-h-screen bg-[#F8FAF5] pt-32 pb-20">
-        <div className="max-w-7xl mx-auto px-5">
+      <main className="min-h-screen bg-[#F8FAF5] pt-48 pb-24">
+        <div className="max-w-7xl mx-auto px-4 sm:px-5">
           <div className="animate-pulse space-y-6">
-            <div className="h-10 w-64 bg-gray-200 rounded-xl" />
+            <div className="h-10 w-48 sm:w-64 bg-gray-200 rounded-xl" />
 
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
               {[1, 2, 3, 4].map((item) => (
                 <div
                   key={item}
@@ -191,9 +190,9 @@ export default function WishlistPage() {
   // Error screen
   if (error) {
     return (
-      <main className="min-h-screen bg-[#F8FAF5] pt-32 pb-20">
-        <div className="max-w-7xl mx-auto px-5">
-          <div className="bg-white rounded-[30px] p-10 text-center border border-red-100">
+      <main className="min-h-screen bg-[#F8FAF5] pt-48 md:pt-32 pb-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-5">
+          <div className="bg-white rounded-[30px] p-6 sm:p-10 text-center border border-red-100">
             <AlertCircle
               size={42}
               className="text-red-500 mx-auto mb-4"
@@ -223,39 +222,41 @@ export default function WishlistPage() {
   // Empty wishlist
   if (products.length === 0) {
     return (
-      <main className="min-h-screen bg-[#F8FAF5] pt-32 pb-20">
-        <div className="max-w-7xl mx-auto px-5">
-          <div className="min-h-[65vh] flex items-center justify-center">
+      <main className="min-h-screen bg-[#F8FAF5] pt-48 md:pt-32 pb-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-5">
+          <div className="min-h-[50vh] sm:min-h-[65vh] flex items-center justify-center">
             <div className="max-w-xl text-center">
 
-              <div className="mx-auto w-32 h-32 rounded-full bg-green-100 flex items-center justify-center">
+              <div className="mx-auto w-24 h-24 sm:w-32 sm:h-32 rounded-full bg-green-100 flex items-center justify-center">
                 <Heart
                   size={58}
-                  className="text-green-600"
+                  className="text-green-600 w-11 h-11 sm:w-[58px] sm:h-[58px]"
                 />
               </div>
 
-              <h1 className="mt-8 text-4xl font-extrabold text-gray-900">
+              <h1 className="mt-6 sm:mt-8 text-2xl sm:text-4xl font-extrabold text-gray-900">
                 Your Wishlist Is Empty
               </h1>
 
-              <p className="mt-4 text-gray-600 text-lg leading-8">
+              <p className="mt-4 text-gray-600 text-base sm:text-lg leading-7 sm:leading-8">
                 Save your favourite fresh vegetables here.
                 You can come back anytime and add them to your cart.
               </p>
 
-              <div className="mt-6 inline-flex items-center gap-2 bg-green-100 text-green-700 px-5 py-3 rounded-full font-semibold">
+              <div className="mt-6 inline-flex items-center gap-2 bg-green-100 text-green-700 px-5 py-3 rounded-full text-sm sm:text-base font-semibold">
                 <Leaf size={18} />
                 Your favourite fresh picks
               </div>
 
-              <Link
-                href="/products"
-                className="mt-8 inline-flex items-center gap-3 bg-green-600 hover:bg-green-700 text-white px-8 py-4 rounded-full font-semibold transition"
-              >
-                Explore Products
-                <ArrowRight size={20} />
-              </Link>
+              <div>
+                <Link
+                  href="/products"
+                  className="mt-6 sm:mt-8 inline-flex items-center gap-3 bg-green-600 hover:bg-green-700 text-white px-8 py-4 rounded-full font-semibold transition"
+                >
+                  Explore Products
+                  <ArrowRight size={20} />
+                </Link>
+              </div>
 
             </div>
           </div>
@@ -265,16 +266,16 @@ export default function WishlistPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#F8FAF5] pt-32 pb-20">
-      <div className="max-w-7xl mx-auto px-5">
+    <main className="min-h-screen bg-[#F8FAF5] pt-48 md:pt-32 pb-20">
+      <div className="max-w-7xl mx-auto px-4 sm:px-5">
 
         {/* Page Heading */}
 
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5 mb-10">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 sm:gap-5 mb-6 sm:mb-10">
 
           <div>
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-green-100 flex items-center justify-center">
+              <div className="w-12 h-12 shrink-0 rounded-2xl bg-green-100 flex items-center justify-center">
                 <Heart
                   className="text-green-600"
                   size={25}
@@ -282,11 +283,11 @@ export default function WishlistPage() {
               </div>
 
               <div>
-                <h1 className="text-3xl lg:text-4xl font-extrabold text-gray-900">
+                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-gray-900">
                   My Wishlist
                 </h1>
 
-                <p className="text-gray-500 mt-1">
+                <p className="text-sm sm:text-base text-gray-500 mt-1">
                   Your favourite fresh picks
                 </p>
               </div>
@@ -315,7 +316,7 @@ export default function WishlistPage() {
 
         {/* Wishlist Products */}
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
 
           {products.map((product) => {
             const image = product.images?.[0];
@@ -344,7 +345,7 @@ export default function WishlistPage() {
 
                 {/* Product Image */}
 
-                <div className="relative h-56 bg-green-50 flex items-center justify-center p-5">
+                <div className="relative h-48 sm:h-56 bg-green-50 flex items-center justify-center p-5">
 
                   {image ? (
                     <Image
@@ -388,7 +389,7 @@ export default function WishlistPage() {
 
                 {/* Product Details */}
 
-                <div className="p-5">
+                <div className="p-4 sm:p-5">
 
                   <h3 className="text-lg font-bold text-gray-900 line-clamp-1">
                     {product.name}
@@ -402,7 +403,7 @@ export default function WishlistPage() {
 
                   {/* Price */}
 
-                  <div className="flex items-center gap-2 mt-4">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-4">
 
                     <span className="text-2xl font-extrabold text-green-600">
                       ₹{price}

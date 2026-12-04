@@ -11,6 +11,7 @@ import {
 
 import { useSearchParams } from "next/navigation";
 import { io } from "socket.io-client";
+import { CheckCircle2, X } from "lucide-react";
 
 import DeliveryTracker from "./sections/DeliveryTracker";
 import OrderStatus from "./sections/OrderStatus";
@@ -30,6 +31,7 @@ function TrackOrderContent() {
 
   const [liveConnected, setLiveConnected] = useState(false);
   const [notification, setNotification] = useState("");
+  const [showDeliveredModal, setShowDeliveredModal] = useState(false);
 
   const orderRef = useRef(null);
   const requestInProgressRef = useRef(false);
@@ -37,6 +39,13 @@ function TrackOrderContent() {
   const socketRef = useRef(null);
 
   orderRef.current = order;
+
+  // SHOW DELIVERED SUCCESS MODAL
+  useEffect(() => {
+    if (order?.orderStatus === "Delivered") {
+      setShowDeliveredModal(true);
+    }
+  }, [order?.orderStatus]);
 
   // FETCH ORDER
   const fetchOrder = useCallback(async (initialLoad = false) => {
@@ -300,133 +309,200 @@ function TrackOrderContent() {
     partner.trackingLongitude !== undefined;
 
   return (
-    <main className="min-h-screen bg-[#F8FAF5] pt-28 pb-20">
-      <div className="max-w-7xl mx-auto px-5">
+    <>
+      <main className="min-h-screen bg-[#F8FAF5] pt-28 pb-20">
+        <div className="max-w-7xl mx-auto px-5">
 
-        {/* HEADER */}
-        <div className="text-center mb-12">
-          <span className="bg-green-100 text-green-700 px-4 py-2 rounded-full font-semibold">
-            Order Tracking
-          </span>
-
-          <h1 className="mt-5 text-4xl sm:text-5xl font-bold text-gray-900">
-            Track Your Order
-          </h1>
-
-          <p className="mt-4 text-gray-600">
-            Stay updated with every step of your delivery.
-          </p>
-
-          <p className="mt-3 text-sm text-gray-500">
-            Order ID: {order.orderNumber || order._id}
-          </p>
-
-          {/* CONNECTION */}
-          <div className="flex items-center justify-center gap-2 mt-4">
-            <span
-              className={`h-2.5 w-2.5 rounded-full ${
-                liveConnected ? "bg-green-500" : "bg-orange-400"
-              }`}
-            />
-
-            <span className={`text-xs font-medium ${
-              liveConnected ? "text-green-700" : "text-orange-600"
-            }`}>
-              {liveConnected
-                ? "Live tracking connected"
-                : "Live tracking unavailable"}
+          {/* HEADER */}
+          <div className="text-center mb-12">
+            <span className="bg-green-100 text-green-700 px-4 py-2 rounded-full font-semibold">
+              Order Tracking
             </span>
+
+            <h1 className="mt-5 text-4xl sm:text-5xl font-bold text-gray-900">
+              Track Your Order
+            </h1>
+
+            <p className="mt-4 text-gray-600">
+              Stay updated with every step of your delivery.
+            </p>
+
+            <p className="mt-3 text-sm text-gray-500">
+              Order ID: {order.orderNumber || order._id}
+            </p>
+
+            {/* CONNECTION */}
+            <div className="flex items-center justify-center gap-2 mt-4">
+              <span
+                className={`h-2.5 w-2.5 rounded-full ${
+                  liveConnected ? "bg-green-500" : "bg-orange-400"
+                }`}
+              />
+
+              <span
+                className={`text-xs font-medium ${
+                  liveConnected ? "text-green-700" : "text-orange-600"
+                }`}
+              >
+                {liveConnected
+                  ? "Live tracking connected"
+                  : "Live tracking unavailable"}
+              </span>
+            </div>
+
+            {lastUpdated && (
+              <p className="text-xs text-gray-400 mt-2">
+                Last updated: {lastUpdated.toLocaleTimeString("en-IN")}
+              </p>
+            )}
           </div>
 
-          {lastUpdated && (
-            <p className="text-xs text-gray-400 mt-2">
-              Last updated: {lastUpdated.toLocaleTimeString("en-IN")}
-            </p>
+          {/* NOTIFICATION */}
+          {notification && (
+            <div className="max-w-3xl mx-auto mb-8 bg-green-50 border border-green-200 rounded-2xl p-4 flex items-center justify-between gap-4">
+              <p className="text-sm font-semibold text-green-800">
+                🔔 {notification}
+              </p>
+
+              <button
+                onClick={() => setNotification("")}
+                className="text-green-700 font-bold text-lg"
+                aria-label="Dismiss notification"
+              >
+                ×
+              </button>
+            </div>
           )}
-        </div>
 
-        {/* NOTIFICATION */}
-        {notification && (
-          <div className="max-w-3xl mx-auto mb-8 bg-green-50 border border-green-200 rounded-2xl p-4 flex items-center justify-between gap-4">
-            <p className="text-sm font-semibold text-green-800">
-              🔔 {notification}
-            </p>
+          {/* PARTNER NOT ASSIGNED */}
+          {!isPartnerAssigned && order.orderStatus !== "Delivered" && (
+            <div className="max-w-4xl mx-auto mb-8 bg-white border border-orange-200 rounded-3xl p-6 sm:p-8 shadow-sm">
+              <div className="flex items-start gap-4">
+                <div className="w-14 h-14 shrink-0 rounded-2xl bg-orange-50 flex items-center justify-center text-2xl">
+                  🛵
+                </div>
 
-            <button
-              onClick={() => setNotification("")}
-              className="text-green-700 font-bold text-lg"
-              aria-label="Dismiss notification"
-            >
-              ×
-            </button>
-          </div>
-        )}
+                <div>
+                  <h2 className="text-xl font-bold text-gray-900">
+                    Finding a delivery partner
+                  </h2>
 
-        {/* PARTNER NOT ASSIGNED */}
-        {!isPartnerAssigned && (
-          <div className="max-w-4xl mx-auto mb-8 bg-white border border-orange-200 rounded-3xl p-6 sm:p-8 shadow-sm">
-            <div className="flex items-start gap-4">
-              <div className="w-14 h-14 shrink-0 rounded-2xl bg-orange-50 flex items-center justify-center text-2xl">
-                🛵
-              </div>
+                  <p className="text-gray-600 text-sm mt-2 leading-6">
+                    Your order has been placed successfully. We are waiting
+                    for a delivery partner to be assigned. Partner details
+                    and live location will appear here once assigned.
+                  </p>
 
-              <div>
-                <h2 className="text-xl font-bold text-gray-900">
-                  Finding a delivery partner
-                </h2>
-
-                <p className="text-gray-600 text-sm mt-2 leading-6">
-                  Your order has been placed successfully. We are waiting
-                  for a delivery partner to be assigned. Partner details
-                  and live location will appear here once assigned.
-                </p>
-
-                <span className="inline-flex mt-4 px-3 py-1.5 rounded-full bg-orange-50 text-orange-700 text-xs font-bold">
-                  {partner.assignmentStatus || "Unassigned"}
-                </span>
+                  <span className="inline-flex mt-4 px-3 py-1.5 rounded-full bg-orange-50 text-orange-700 text-xs font-bold">
+                    {partner.assignmentStatus || "Unassigned"}
+                  </span>
+                </div>
               </div>
             </div>
-          </div>
-        )}
+          )}
 
-        {/* PARTNER ASSIGNED BUT LOCATION NOT AVAILABLE */}
-        {isPartnerAssigned && !isPartnerLocationAvailable && (
-          <div className="max-w-4xl mx-auto mb-8 bg-white border border-blue-200 rounded-3xl p-6 shadow-sm">
-            <h2 className="text-lg font-bold text-gray-900">
-              Delivery partner assigned
+          {/* PARTNER ASSIGNED BUT LOCATION NOT AVAILABLE */}
+          {isPartnerAssigned &&
+            !isPartnerLocationAvailable &&
+            order.orderStatus !== "Delivered" && (
+              <div className="max-w-4xl mx-auto mb-8 bg-white border border-blue-200 rounded-3xl p-6 shadow-sm">
+                <h2 className="text-lg font-bold text-gray-900">
+                  Delivery partner assigned
+                </h2>
+
+                <p className="text-sm text-gray-600 mt-2">
+                  {partner.name || "Your delivery partner"} has been assigned.
+                  Live location will appear once the partner starts sharing GPS.
+                </p>
+              </div>
+            )}
+
+          {/* TRACKING CONTENT */}
+          <div className="grid lg:grid-cols-3 gap-8">
+            <div className="lg:col-span-2">
+              <DeliveryTracker order={order} />
+            </div>
+
+            <div className="space-y-6">
+              <OrderStatus order={order} />
+              <DeliveryInfo order={order} />
+            </div>
+          </div>
+
+          {/* REFRESH */}
+          <div className="flex justify-center mt-8">
+            <button
+              onClick={handleManualRefresh}
+              disabled={refreshing}
+              className="bg-white border border-gray-200 hover:bg-gray-50 disabled:opacity-60 text-gray-700 px-6 py-3 rounded-xl font-semibold transition"
+            >
+              {refreshing ? "Refreshing..." : "Refresh Order Status"}
+            </button>
+          </div>
+        </div>
+      </main>
+
+      {/* DELIVERED SUCCESS MODAL */}
+      {showDeliveredModal && (
+        <div className="fixed inset-0 z-[9999] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="relative bg-white w-full max-w-md rounded-[32px] p-7 sm:p-9 text-center shadow-2xl animate-in zoom-in-95 duration-300">
+
+            <button
+              onClick={() => setShowDeliveredModal(false)}
+              className="absolute top-5 right-5 w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-500 transition"
+              aria-label="Close success popup"
+            >
+              <X size={19} />
+            </button>
+
+            <div className="w-24 h-24 mx-auto rounded-full bg-green-100 flex items-center justify-center">
+              <div className="w-16 h-16 rounded-full bg-green-600 flex items-center justify-center text-white">
+                <CheckCircle2 size={42} strokeWidth={2.5} />
+              </div>
+            </div>
+
+            <span className="inline-flex mt-6 bg-green-50 text-green-700 px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider">
+              Delivery Completed
+            </span>
+
+            <h2 className="text-3xl font-extrabold text-gray-900 mt-5">
+              Order Delivered!
             </h2>
 
-            <p className="text-sm text-gray-600 mt-2">
-              {partner.name || "Your delivery partner"} has been assigned.
-              Live location will appear once the partner starts sharing GPS.
+            <p className="text-gray-500 mt-3 leading-6">
+              Great news! Your BhajiWala order has been successfully delivered.
+              We hope you enjoy your fresh products.
+            </p>
+
+            <div className="mt-6 bg-gray-50 border border-gray-100 rounded-2xl p-4">
+              <p className="text-xs text-gray-400 font-semibold uppercase tracking-wider">
+                Order Number
+              </p>
+
+              <p className="text-base font-bold text-gray-900 mt-2 break-all">
+                {order.orderNumber || order._id}
+              </p>
+
+              <div className="flex items-center justify-center gap-2 mt-3 text-green-700 text-sm font-semibold">
+                <CheckCircle2 size={17} />
+                Successfully Delivered
+              </div>
+            </div>
+
+            <button
+              onClick={() => setShowDeliveredModal(false)}
+              className="w-full mt-7 bg-green-600 hover:bg-green-700 text-white py-3.5 rounded-xl font-bold transition shadow-lg shadow-green-100"
+            >
+              Continue
+            </button>
+
+            <p className="text-xs text-gray-400 mt-4">
+              Thank you for shopping with BhajiWala!
             </p>
           </div>
-        )}
-
-        {/* TRACKING CONTENT */}
-        <div className="grid lg:grid-cols-3 gap-8">
-          <div className="lg:col-span-2">
-            <DeliveryTracker order={order} />
-          </div>
-
-          <div className="space-y-6">
-            <OrderStatus order={order} />
-            <DeliveryInfo order={order} />
-          </div>
         </div>
-
-        {/* REFRESH */}
-        <div className="flex justify-center mt-8">
-          <button
-            onClick={handleManualRefresh}
-            disabled={refreshing}
-            className="bg-white border border-gray-200 hover:bg-gray-50 disabled:opacity-60 text-gray-700 px-6 py-3 rounded-xl font-semibold transition"
-          >
-            {refreshing ? "Refreshing..." : "Refresh Order Status"}
-          </button>
-        </div>
-      </div>
-    </main>
+      )}
+    </>
   );
 }
 

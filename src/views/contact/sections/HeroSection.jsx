@@ -13,7 +13,7 @@ export default function HeroSection() {
 
   return (
 
-    <section className="relative overflow-hidden bg-[#F8FAF5] pt-32 lg:pt-40 pb-20 lg:pb-28">
+    <section className="relative overflow-hidden bg-[#F8FAF5] pt-48 md:pt-36 pb-24 lg:pb-28">
 
 
       {/* Background */}
