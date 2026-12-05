@@ -18,6 +18,7 @@ import OrderStatus from "./sections/OrderStatus";
 import DeliveryInfo from "./sections/DeliveryInfo";
 
 import api from "@/api/axios";
+import { cancelOrder, requestOrderRefund } from "@/api/order_apis";
 
 function TrackOrderSkeleton() {
   return (
@@ -54,6 +55,12 @@ function TrackOrderContent() {
   const [liveConnected, setLiveConnected] = useState(false);
   const [notification, setNotification] = useState("");
   const [showDeliveredModal, setShowDeliveredModal] = useState(false);
+  const [showCancelModal, setShowCancelModal] = useState(false);
+  const [cancelReason, setCancelReason] = useState("Ordered by mistake");
+  const [cancelling, setCancelling] = useState(false);
+  const [showRefundModal, setShowRefundModal] = useState(false);
+  const [refundReason, setRefundReason] = useState("");
+  const [requestingRefund, setRequestingRefund] = useState(false);
 
   const orderRef = useRef(null);
   const requestInProgressRef = useRef(false);
@@ -150,7 +157,7 @@ function TrackOrderContent() {
 
   // SOCKET CONNECTION
   useEffect(() => {
-    if (!orderId) return;
+    if (!orderId || order?.orderStatus === "Cancelled") return;
 
     const token = localStorage.getItem("userToken");
 
@@ -271,7 +278,30 @@ function TrackOrderContent() {
       socketRef.current = null;
       setLiveConnected(false);
     };
-  }, [orderId]);
+  }, [orderId, order?.orderStatus]);
+
+  const handleCancelOrder = async () => {
+    if (!order?._id || cancelling) return;
+    setCancelling(true); setError("");
+    try {
+      const result = await cancelOrder(order._id, { reason: cancelReason });
+      setOrder(result.order || { ...order, orderStatus: "Cancelled", cancellation: { reason: cancelReason } });
+      setShowCancelModal(false);
+      setNotification("Your order was cancelled.");
+    } catch (err) { setError(err.response?.data?.message || "Unable to cancel this order"); }
+    finally { setCancelling(false); }
+  };
+
+  const handleRefundRequest = async () => {
+    if (!order?._id || refundReason.trim().length < 3 || requestingRefund) return;
+    setRequestingRefund(true); setError("");
+    try {
+      const result = await requestOrderRefund(order._id, refundReason.trim());
+      setOrder((current) => ({ ...current, refund: result.refund }));
+      setShowRefundModal(false); setNotification("Your refund request was sent for admin review.");
+    } catch (err) { setError(err.response?.data?.message || "Unable to submit refund request"); }
+    finally { setRequestingRefund(false); }
+  };
 
   // MANUAL REFRESH
   const handleManualRefresh = () => {
@@ -316,6 +346,7 @@ function TrackOrderContent() {
     partner.partnerId &&
     partner.assignmentStatus !== "Unassigned"
   );
+  const canCancelOrder = ["Pending", "Confirmed"].includes(order.orderStatus);
 
   const isPartnerLocationAvailable =
     partner.trackingLatitude !== null &&
@@ -446,16 +477,13 @@ function TrackOrderContent() {
 
           {/* REFRESH */}
           <div className="flex justify-center mt-8">
-            <button
-              onClick={handleManualRefresh}
-              disabled={refreshing}
-              className="bg-white border border-gray-200 hover:bg-gray-50 disabled:opacity-60 text-gray-700 px-6 py-3 rounded-xl font-semibold transition"
-            >
-              {refreshing ? "Refreshing..." : "Refresh Order Status"}
-            </button>
+            <div className="flex flex-wrap justify-center gap-3"><button onClick={handleManualRefresh} disabled={refreshing} className="bg-white border border-gray-200 hover:bg-gray-50 disabled:opacity-60 text-gray-700 px-6 py-3 rounded-xl font-semibold transition">{refreshing ? "Refreshing..." : "Refresh Order Status"}</button>{canCancelOrder && <button onClick={() => setShowCancelModal(true)} className="rounded-xl border border-red-200 bg-white px-6 py-3 font-semibold text-red-600 hover:bg-red-50">Cancel Order</button>}{["Delivered", "Cancelled"].includes(order.orderStatus) && order.paymentStatus === "Paid" && !order.refund && <button onClick={() => setShowRefundModal(true)} className="rounded-xl border border-purple-200 bg-white px-6 py-3 font-semibold text-purple-700 hover:bg-purple-50">Request refund review</button>}</div>
           </div>
         </div>
       </main>
+
+      {showCancelModal && <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/50 p-4"><div role="dialog" aria-modal="true" aria-labelledby="track-cancel-title" className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"><h2 id="track-cancel-title" className="text-lg font-bold">Cancel this order?</h2><p className="mt-1 text-sm text-gray-500">Choose a reason. This action cannot be undone.</p><label className="mt-5 block text-sm font-semibold">Reason<select value={cancelReason} onChange={(event) => setCancelReason(event.target.value)} className="mt-2 w-full rounded-xl border px-3 py-3">{["Ordered by mistake", "Changed my mind", "Wrong address", "Taking too long", "Duplicate order", "Other"].map((reason) => <option key={reason}>{reason}</option>)}</select></label><div className="mt-6 flex justify-end gap-3"><button onClick={() => setShowCancelModal(false)} className="rounded-xl border px-4 py-2 text-sm font-semibold">Keep order</button><button disabled={cancelling} onClick={handleCancelOrder} className="rounded-xl bg-red-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-50">{cancelling ? "Cancelling…" : "Confirm cancellation"}</button></div></div></div>}
+      {showRefundModal && <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/50 p-4"><div role="dialog" aria-modal="true" aria-labelledby="refund-request-title" className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"><h2 id="refund-request-title" className="text-lg font-bold">Request refund review</h2><p className="mt-1 text-sm text-gray-500">BhajiWala will review your request. This does not mean a refund has been transferred.</p><label className="mt-5 block text-sm font-semibold">Reason<textarea value={refundReason} onChange={(event) => setRefundReason(event.target.value)} maxLength={500} rows={4} className="mt-2 w-full rounded-xl border px-3 py-3" /></label><div className="mt-6 flex justify-end gap-3"><button onClick={() => setShowRefundModal(false)} className="rounded-xl border px-4 py-2 text-sm">Close</button><button disabled={refundReason.trim().length < 3 || requestingRefund} onClick={handleRefundRequest} className="rounded-xl bg-purple-700 px-4 py-2 text-sm font-bold text-white disabled:opacity-50">{requestingRefund ? "Sending…" : "Send request"}</button></div></div></div>}
 
       {/* DELIVERED SUCCESS MODAL */}
       {showDeliveredModal && (

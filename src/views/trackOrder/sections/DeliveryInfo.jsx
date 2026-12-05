@@ -255,6 +255,8 @@ export default function DeliveryInfo({ order }) {
           )}
         </div>
       )}
+      {isCancelled && order.cancellation?.reason && <div className="mt-4 rounded-xl bg-red-50 p-4 text-sm text-red-700"><b>Cancellation reason:</b> {order.cancellation.reason}</div>}
+      {order.refund && <div className="mt-4 rounded-xl bg-purple-50 p-4 text-sm text-purple-800"><b>Refund status:</b> {order.refund.status} · ₹{Number(order.refund.amount || 0).toLocaleString("en-IN")}{order.refund.gatewayReference ? ` · Reference ${order.refund.gatewayReference}` : ""}</div>}
     </section>
   );
 }

@@ -73,7 +73,7 @@ export default function OrderStatus({ order }) {
           </h3>
 
           <p className="text-sm text-red-600 mt-2">
-            This order has been cancelled.
+            This order has been cancelled.{order?.cancellation?.reason ? ` Reason: ${order.cancellation.reason}` : ""}
           </p>
         </div>
       ) : (

@@ -28,11 +28,16 @@ export const getOrderById = async (orderId) => {
 
 // PATCH: Cancel order
 export const cancelOrder = async (orderId, cancelData = {}) => {
-  const { data } = await api.patch(
+  const { data } = await api.post(
     `/user/orders/${orderId}/cancel`,
     cancelData
   );
 
+  return data;
+};
+
+export const requestOrderRefund = async (orderId, reason) => {
+  const { data } = await api.post(`/user/orders/${orderId}/refund`, { reason });
   return data;
 };
 

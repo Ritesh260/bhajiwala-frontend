@@ -54,6 +54,7 @@ import {
   getWishlist,
   removeFromWishlist,
 } from "@/api/wishlist_apis";
+import { getMyOrders, cancelOrder } from "@/api/order_apis";
 
 const menuItems = [
   { id: "profile", label: "My Profile", icon: UserRound },
@@ -85,6 +86,11 @@ export default function ProfilePage() {
   const [profile, setProfile] = useState(null);
   const [addresses, setAddresses] = useState([]);
   const [wishlist, setWishlist] = useState([]);
+  const [myOrders, setMyOrders] = useState([]);
+  const [ordersLoading, setOrdersLoading] = useState(false);
+  const [cancelOrderTarget, setCancelOrderTarget] = useState(null);
+  const [cancelReason, setCancelReason] = useState("Ordered by mistake");
+  const [cancellingOrderId, setCancellingOrderId] = useState("");
 
   const [profileForm, setProfileForm] = useState({
     name: "",
@@ -110,6 +116,33 @@ export default function ProfilePage() {
   const [profilePreview, setProfilePreview] = useState("");
   const [isDragging, setIsDragging] = useState(false);
   const [imageUploading, setImageUploading] = useState(false);
+
+  const loadOrders = async () => {
+    setOrdersLoading(true);
+    try {
+      const response = await getMyOrders();
+      const rows = response.orders || response.data?.orders || response.data || [];
+      setMyOrders(Array.isArray(rows) ? rows : []);
+    } catch (err) {
+      setError(err.response?.data?.message || "Unable to load your orders");
+    } finally { setOrdersLoading(false); }
+  };
+
+  useEffect(() => {
+    if (activeTab !== "orders" || !user) return undefined;
+    const timer = window.setTimeout(loadOrders, 0);
+    return () => window.clearTimeout(timer);
+  }, [activeTab, user]);
+
+  const submitOrderCancellation = async () => {
+    if (!cancelOrderTarget?._id || cancellingOrderId) return;
+    setCancellingOrderId(cancelOrderTarget._id); setError(""); setSuccess("");
+    try {
+      await cancelOrder(cancelOrderTarget._id, { reason: cancelReason });
+      setSuccess("Order cancelled successfully."); setCancelOrderTarget(null); await loadOrders();
+    } catch (err) { setError(err.response?.data?.message || "Unable to cancel this order"); }
+    finally { setCancellingOrderId(""); }
+  };
 
   // Clean up temporary preview URLs when replaced or when page unmounts.
   useEffect(() => {
@@ -1069,47 +1102,15 @@ export default function ProfilePage() {
             {/* ================= ORDERS ================= */}
 
             {activeTab === "orders" && (
-              <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 sm:p-8">
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-xl bg-green-50 flex items-center justify-center">
-                    <Package size={24} className="text-green-700" />
-                  </div>
-
-                  <div>
-                    <h2 className="text-lg font-extrabold text-gray-900">
-                      My Orders
-                    </h2>
-
-                    <p className="text-sm text-gray-500">
-                      Track and manage your orders
-                    </p>
-                  </div>
-                </div>
-
-                <div className="mt-8 text-center py-10 bg-gray-50 rounded-2xl">
-                  <Package
-                    size={45}
-                    className="mx-auto text-gray-300"
-                  />
-
-                  <h3 className="mt-4 font-bold text-gray-800">
-                    Order history integration pending
-                  </h3>
-
-                  <p className="text-sm text-gray-500 mt-2 max-w-sm mx-auto">
-                    Your order history will appear here once the existing
-                    Order backend API is connected.
-                  </p>
-
-                  <Link
-                    href="/"
-                    className="inline-flex mt-5 items-center gap-2 bg-green-600 text-white px-5 py-3 rounded-xl text-sm font-bold hover:bg-green-700"
-                  >
-                    <ShoppingBag size={17} />
-                    Start Shopping
-                  </Link>
-                </div>
-              </div>
+              <section className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+                <div className="flex items-center justify-between border-b border-gray-100 p-5 sm:p-7"><div><h2 className="text-lg font-extrabold text-gray-900">My Orders</h2><p className="text-sm text-gray-500">Track orders and cancel while eligible.</p></div><button onClick={loadOrders} className="rounded-xl border px-3 py-2 text-xs font-bold text-green-700">Refresh</button></div>
+                {ordersLoading ? <p className="p-10 text-center text-sm text-gray-500">Loading your orders…</p> : myOrders.length ? <div className="divide-y divide-gray-100">{myOrders.map((order) => {
+                  const canCancel = ["Pending", "Confirmed"].includes(order.orderStatus);
+                  const address = order.deliveryAddress || {};
+                  return <article key={order._id} className="p-5 sm:p-6"><div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start"><div><p className="font-bold text-gray-900">{order.orderNumber || `Order ${String(order._id).slice(-8)}`}</p><p className="mt-1 text-xs text-gray-500">{new Date(order.createdAt).toLocaleString("en-IN")} · {order.items?.length || 0} items</p><p className="mt-2 text-sm text-gray-600">{[address.houseNo, address.area, address.city, address.pincode].filter(Boolean).join(", ")}</p><p className="mt-2 text-sm">Payment: {order.paymentMethod || "COD"} · {order.paymentStatus || "Pending"}</p>{order.cancellation?.reason && <p className="mt-2 text-xs text-red-600">Cancelled: {order.cancellation.reason}</p>}</div><div className="flex flex-wrap items-center gap-2 sm:justify-end"><span className="rounded-full bg-green-50 px-3 py-1 text-xs font-bold text-green-700">{order.orderStatus}</span><b>₹{Number(order.totalAmount || 0).toLocaleString("en-IN")}</b><Link href={`/track-order?orderId=${order._id}`} className="rounded-xl border px-3 py-2 text-xs font-bold">Track</Link>{canCancel && <button onClick={() => { setCancelOrderTarget(order); setCancelReason("Ordered by mistake"); }} className="rounded-xl border border-red-200 px-3 py-2 text-xs font-bold text-red-600">Cancel order</button>}</div></div></article>;
+                })}</div> : <div className="p-10 text-center"><Package size={42} className="mx-auto text-gray-300" /><h3 className="mt-3 font-bold text-gray-800">No orders yet</h3><Link href="/" className="mt-4 inline-flex items-center gap-2 rounded-xl bg-green-600 px-5 py-3 text-sm font-bold text-white"><ShoppingBag size={17} />Start Shopping</Link></div>}
+                {cancelOrderTarget && <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/50 p-4"><div role="dialog" aria-modal="true" aria-labelledby="cancel-order-title" className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"><h3 id="cancel-order-title" className="text-lg font-bold text-gray-900">Cancel this order?</h3><p className="mt-1 text-sm text-gray-500">This action cannot be undone.</p><label className="mt-5 block text-sm font-semibold">Reason<select value={cancelReason} onChange={(event) => setCancelReason(event.target.value)} className="mt-2 w-full rounded-xl border px-3 py-3">{["Ordered by mistake", "Changed my mind", "Wrong address", "Taking too long", "Duplicate order", "Other"].map((reason) => <option key={reason}>{reason}</option>)}</select></label><div className="mt-6 flex justify-end gap-3"><button onClick={() => setCancelOrderTarget(null)} className="rounded-xl border px-4 py-2 text-sm font-semibold">Keep order</button><button disabled={Boolean(cancellingOrderId)} onClick={submitOrderCancellation} className="rounded-xl bg-red-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-50">{cancellingOrderId ? "Cancelling…" : "Confirm cancellation"}</button></div></div></div>}
+              </section>
             )}
 
             {/* ================= ADDRESSES ================= */}
