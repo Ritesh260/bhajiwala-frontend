@@ -8,14 +8,13 @@ import {
   ChevronUp,
 } from "lucide-react";
 
-export default function SidebarFilter() {
-  const [categories, setCategories] = useState([
-    { name: "Leafy Vegetables", checked: false },
-    { name: "Root Vegetables", checked: false },
-    { name: "Seasonal Vegetables", checked: false },
-    { name: "Organic Vegetables", checked: false },
-    { name: "Fruits", checked: false },
-  ]);
+export default function SidebarFilter({
+  categories = [],
+  selectedCategory = "",
+  loading = false,
+  onApplyCategory,
+}) {
+  const [pendingCategory, setPendingCategory] = useState(selectedCategory);
 
   const [price, setPrice] = useState(500);
 
@@ -28,23 +27,16 @@ export default function SidebarFilter() {
   const [openRating, setOpenRating] = useState(true);
   const [openStock, setOpenStock] = useState(true);
 
-  const toggleCategory = (index) => {
-    const updated = [...categories];
-    updated[index].checked = !updated[index].checked;
-    setCategories(updated);
+  const toggleCategory = (slug) => {
+    setPendingCategory((current) => (current === slug ? "" : slug));
   };
 
   const resetFilters = () => {
-    setCategories(
-      categories.map((item) => ({
-        ...item,
-        checked: false,
-      }))
-    );
-
+    setPendingCategory("");
     setPrice(500);
     setRating(4);
     setStock(true);
+    onApplyCategory?.("");
   };
 
   return (
@@ -92,37 +84,33 @@ export default function SidebarFilter() {
         </button>
 
         {openCategory && (
-
-          <div className="space-y-4 mt-5">
-
-            {categories.map((item, index) => (
-
-              <label
-                key={index}
-                className="flex items-center justify-between cursor-pointer"
-              >
-
-                <div className="flex items-center gap-3">
-
+          <div className="mt-5 space-y-4">
+            {loading ? (
+              [1, 2, 3, 4].map((item) => (
+                <div key={item} className="flex animate-pulse items-center gap-3">
+                  <span className="h-4 w-4 rounded bg-gray-200" />
+                  <span className="h-4 flex-1 rounded bg-gray-100" />
+                </div>
+              ))
+            ) : categories.length ? (
+              categories.map((category) => (
+                <label
+                  key={category.id}
+                  className="flex cursor-pointer items-center gap-3"
+                >
                   <input
                     type="checkbox"
-                    checked={item.checked}
-                    onChange={() => toggleCategory(index)}
-                    className="accent-green-600 w-4 h-4"
+                    checked={pendingCategory === category.slug}
+                    onChange={() => toggleCategory(category.slug)}
+                    className="h-4 w-4 accent-green-600"
                   />
-
-                  <span className="text-gray-700">
-                    {item.name}
-                  </span>
-
-                </div>
-
-              </label>
-
-            ))}
-
+                  <span className="text-gray-700">{category.name}</span>
+                </label>
+              ))
+            ) : (
+              <p className="text-sm text-gray-500">No categories available.</p>
+            )}
           </div>
-
         )}
 
       </div>
@@ -261,6 +249,7 @@ export default function SidebarFilter() {
       {/* Apply */}
 
       <button
+        onClick={() => onApplyCategory?.(pendingCategory)}
         className="w-full mt-6 bg-green-600 hover:bg-green-700 text-white rounded-2xl py-4 font-semibold transition-all"
       >
         Apply Filters

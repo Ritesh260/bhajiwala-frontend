@@ -1,64 +1,60 @@
-"use client";
-
-import { useEffect, useState } from "react";
+import Link from "next/link";
 import ProductCard from "@/components/ProductCard";
-import { getProducts } from "@/api/product_apis";
+import ProductCardSkeleton from "@/components/ProductCardSkeleton";
 
-export default function ProductsGrid() {
-  const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    // console.log("🔥 ProductsGrid mounted");
-
-    const fetchProducts = async () => {
-      try {
-        // console.log(
-        //   "🔥 Fetching products from:",
-        //   process.env.NEXT_PUBLIC_API_URL
-        // );
-
-        setLoading(true);
-        setError("");
-
-        const data = await getProducts();
-
-        // console.log("🔥 Products API response:", data);
-
-        setProducts(data.products || []);
-      } catch (error) {
-        // console.error("🔥 Products fetch error:", error);
-        setError(error.message || "Failed to load products");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchProducts();
-  }, []);
-
+export default function ProductsGrid({
+  products = [],
+  loading = false,
+  error = "",
+  onRetry,
+}) {
   if (loading) {
     return (
-      <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-8">
-        <p className="text-gray-500">Loading products...</p>
+      <div className="grid gap-8 sm:grid-cols-2 xl:grid-cols-3">
+        {Array.from({ length: 6 }, (_, index) => (
+          <ProductCardSkeleton key={index} />
+        ))}
       </div>
     );
   }
 
   if (error) {
-    return <div className="text-red-500">{error}</div>;
+    return (
+      <div
+        role="alert"
+        className="rounded-3xl border border-red-100 bg-white p-8 text-center"
+      >
+        <p className="text-red-600">{error}</p>
+        <button
+          type="button"
+          onClick={onRetry}
+          className="mt-5 rounded-xl bg-green-600 px-6 py-3 font-semibold text-white transition hover:bg-green-700"
+        >
+          Try Again
+        </button>
+      </div>
+    );
   }
 
   if (!products.length) {
-    return <div className="text-gray-500">No products found.</div>;
+    return (
+      <div className="rounded-3xl bg-white p-8 text-center text-gray-500">
+        <p>No products found.</p>
+        <Link
+          href="/products"
+          className="mt-4 inline-flex font-semibold text-green-700 hover:text-green-800"
+        >
+          View all products
+        </Link>
+      </div>
+    );
   }
 
   return (
-    <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-8">
+    <div className="grid gap-8 sm:grid-cols-2 xl:grid-cols-3">
       {products.map((product) => (
         <ProductCard
-          key={product._id}
+          key={product._id || product.id}
           product={product}
         />
       ))}

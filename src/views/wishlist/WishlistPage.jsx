@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 
 import { useAuth } from "@/context/AuthContext";
+import { useToast } from "@/context/ToastContext";
 import {
   getWishlist,
   removeFromWishlist,
@@ -28,6 +29,7 @@ import { addToCart } from "@/api/cart_apis";
 export default function WishlistPage() {
   const router = useRouter();
   const { isAuthenticated, loading: authLoading } = useAuth();
+  const { showToast, confirmAction } = useToast();
 
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -92,12 +94,14 @@ export default function WishlistPage() {
       );
 
       window.dispatchEvent(new Event("wishlistUpdated"));
+      showToast("Product removed from your wishlist.");
     } catch (err) {
       console.error("Remove wishlist error:", err);
 
-      alert(
+      showToast(
         err?.response?.data?.message ||
-          "Unable to remove product from wishlist."
+          "Unable to remove product from wishlist.",
+        "error"
       );
     } finally {
       setRemovingId(null);
@@ -108,9 +112,13 @@ export default function WishlistPage() {
   const handleClearWishlist = async () => {
     if (!products.length) return;
 
-    const confirmed = window.confirm(
-      "Are you sure you want to remove all products from your wishlist?"
-    );
+    const confirmed = await confirmAction({
+      title: "Clear your wishlist?",
+      message: "All saved products will be removed from your wishlist.",
+      confirmLabel: "Clear wishlist",
+      cancelLabel: "Keep wishlist",
+      destructive: true,
+    });
 
     if (!confirmed) return;
 
@@ -122,12 +130,14 @@ export default function WishlistPage() {
       setProducts([]);
 
       window.dispatchEvent(new Event("wishlistUpdated"));
+      showToast("Your wishlist has been cleared.");
     } catch (err) {
       console.error("Clear wishlist error:", err);
 
-      alert(
+      showToast(
         err?.response?.data?.message ||
-          "Unable to clear wishlist."
+          "Unable to clear wishlist.",
+        "error"
       );
     } finally {
       setClearing(false);
@@ -142,7 +152,7 @@ export default function WishlistPage() {
       // If product has variants, select its first variant
       const firstVariant = product.variants?.[0] || null;
 
-      await addToCart(
+      const response = await addToCart(
         product._id,
         1,
         firstVariant?._id || null
@@ -150,13 +160,14 @@ export default function WishlistPage() {
 
       window.dispatchEvent(new Event("cartUpdated"));
 
-      alert("Product added to your cart successfully!");
+      showToast(response.message || "Product added to your cart.");
     } catch (err) {
       console.error("Wishlist add to cart error:", err);
 
-      alert(
+      showToast(
         err?.response?.data?.message ||
-          "Unable to add product to cart."
+          "Unable to add product to cart.",
+        "error"
       );
     } finally {
       setAddingId(null);
@@ -175,8 +186,17 @@ export default function WishlistPage() {
               {[1, 2, 3, 4].map((item) => (
                 <div
                   key={item}
-                  className="h-80 bg-white rounded-[30px]"
-                />
+                  className="overflow-hidden rounded-[28px] bg-white"
+                >
+                  <div className="h-48 animate-pulse bg-gray-200 sm:h-56" />
+                  <div className="space-y-4 p-5">
+                    <div className="h-5 w-3/4 animate-pulse rounded bg-gray-200" />
+                    <div className="h-4 w-full animate-pulse rounded bg-gray-100" />
+                    <div className="h-4 w-2/3 animate-pulse rounded bg-gray-100" />
+                    <div className="h-8 w-1/2 animate-pulse rounded bg-gray-200" />
+                    <div className="h-11 w-full animate-pulse rounded-xl bg-gray-200" />
+                  </div>
+                </div>
               ))}
             </div>
           </div>

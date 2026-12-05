@@ -196,7 +196,7 @@ export default function OrderSummary({
             </p>
 
             <p className="text-gray-600 text-sm mt-2">
-              Your order will be delivered to your selected address.
+              {summary?.sameDayDelivery ? "Same-day delivery is available for this order." : "Estimated delivery is approximately " + (summary?.estimatedDeliveryMinutes || 30) + " minutes after confirmation."}
             </p>
           </div>
         </>

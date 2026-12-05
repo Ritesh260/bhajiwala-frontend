@@ -1,121 +1,82 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import CategoryCardSkeleton from "@/components/CategoryCardSkeleton";
+import CategoryCardImage from "@/components/CategoryCardImage";
 
-const categories = [
-  {
-    id: 1,
-    name: "Leafy Vegetables",
-    image: "/images/categories/leafy.png",
-    products: "24 Products",
-    color: "bg-green-100",
-  },
-  {
-    id: 2,
-    name: "Root Vegetables",
-    image: "/images/categories/root.png",
-    products: "18 Products",
-    color: "bg-orange-100",
-  },
-  {
-    id: 3,
-    name: "Fresh Fruits",
-    image: "/images/categories/fruits.png",
-    products: "30 Products",
-    color: "bg-red-100",
-  },
-  {
-    id: 4,
-    name: "Organic",
-    image: "/images/categories/organic.png",
-    products: "15 Products",
-    color: "bg-emerald-100",
-  },
-];
+export default function PopularCategories({
+  categories = [],
+  loading = false,
+}) {
+  const popularCategories = [...categories]
+    .sort((left, right) => right.productCount - left.productCount)
+    .slice(0, 4);
 
-export default function PopularCategories() {
   return (
-    <section className="py-20 bg-white">
-
-      <div className="max-w-7xl mx-auto px-5">
-
-        {/* Heading */}
-
-        <div className="text-center mb-14">
-
-          <span className="inline-block bg-green-100 text-green-700 px-4 py-2 rounded-full text-sm font-semibold">
+    <section className="bg-white py-20">
+      <div className="mx-auto max-w-7xl px-5">
+        <div className="mb-14 text-center">
+          <span className="inline-block rounded-full bg-green-100 px-4 py-2 text-sm font-semibold text-green-700">
             Popular Categories
           </span>
-
-          <h2 className="mt-5 text-4xl lg:text-5xl font-bold text-gray-900">
+          <h2 className="mt-5 text-4xl font-bold text-gray-900 lg:text-5xl">
             Shop by Category
           </h2>
-
-          <p className="mt-4 max-w-2xl mx-auto text-gray-600 leading-8">
-            Browse our most loved categories and discover fresh vegetables,
-            fruits and daily essentials delivered directly to your doorstep.
+          <p className="mx-auto mt-4 max-w-2xl leading-8 text-gray-600">
+            Explore the categories with the most fresh products in our current
+            catalog.
           </p>
-
         </div>
 
-        {/* Cards */}
-
-        <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-6">
-
-          {categories.map((item) => (
-
-            <Link
-              key={item.id}
-              href="/products"
-              className="group bg-white rounded-3xl border border-gray-200 hover:border-green-500 hover:shadow-2xl transition-all duration-300 overflow-hidden"
-            >
-
-              <div className={`${item.color} h-48 flex items-center justify-center`}>
-
-                <Image
-                  src={item.image}
-                  alt={item.name}
-                  width={150}
-                  height={150}
-                  className="group-hover:scale-110 transition duration-500"
-                />
-
-              </div>
-
-              <div className="p-6">
-
-                <h3 className="text-xl font-bold text-gray-900 group-hover:text-green-600 transition">
-                  {item.name}
-                </h3>
-
-                <p className="text-gray-500 mt-2">
-                  {item.products}
-                </p>
-
-                <div className="mt-6 flex items-center justify-between">
-
-                  <span className="text-green-600 font-semibold">
-                    Explore
-                  </span>
-
-                  <div className="w-10 h-10 rounded-full bg-green-600 text-white flex items-center justify-center group-hover:translate-x-1 transition">
-
-                    <ArrowRight size={18} />
-
-                  </div>
-
+        {loading ? (
+          <div className="grid grid-cols-2 gap-6 lg:grid-cols-4">
+            {Array.from({ length: 4 }, (_, index) => (
+              <CategoryCardSkeleton key={index} compact />
+            ))}
+          </div>
+        ) : popularCategories.length ? (
+          <div className="grid grid-cols-2 gap-6 lg:grid-cols-4">
+            {popularCategories.map((category) => (
+              <Link
+                key={category.id}
+                href={`/products?category=${encodeURIComponent(category.slug)}`}
+                className="group overflow-hidden rounded-3xl border border-gray-200 bg-white transition-all duration-300 hover:border-green-500 hover:shadow-2xl"
+              >
+                <div
+                  className={`${category.color} relative flex h-48 items-center justify-center overflow-hidden`}
+                >
+                  <CategoryCardImage
+                    src={category.image}
+                    alt={category.name}
+                    width={150}
+                    height={150}
+                  />
                 </div>
-
-              </div>
-
-            </Link>
-
-          ))}
-
-        </div>
-
+                <div className="p-6">
+                  <h3 className="text-xl font-bold text-gray-900 transition group-hover:text-green-600">
+                    {category.name}
+                  </h3>
+                  <p className="mt-2 text-gray-500">
+                    {category.productCount}{" "}
+                    {category.productCount === 1 ? "Product" : "Products"}
+                  </p>
+                  <div className="mt-6 flex items-center justify-between">
+                    <span className="font-semibold text-green-600">
+                      Explore
+                    </span>
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-green-600 text-white transition group-hover:translate-x-1">
+                      <ArrowRight size={18} />
+                    </span>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        ) : (
+          <p className="rounded-2xl bg-[#F8FAF5] p-8 text-center text-gray-500">
+            Popular categories will appear here when products are available.
+          </p>
+        )}
       </div>
-
     </section>
   );
 }

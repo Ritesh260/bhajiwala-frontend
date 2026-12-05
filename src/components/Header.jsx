@@ -22,16 +22,26 @@ import {
 
 import { useAuth } from "@/context/AuthContext";
 import { getCart } from "@/api/cart_apis";
+import { getPublicStoreSettings } from "@/api/store_settings_apis";
 
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [searchValue, setSearchValue] = useState("");
   const [cartCount, setCartCount] = useState(0);
+  const [storeSettings, setStoreSettings] = useState({ storeName: "BhajiWala", logo: "" });
 
   const pathname = usePathname();
   const router = useRouter();
 
   const { user, loading, isAuthenticated, logout } = useAuth();
+
+  useEffect(() => {
+    let active = true;
+    getPublicStoreSettings()
+      .then((settings) => { if (active) setStoreSettings((current) => ({ ...current, ...settings })); })
+      .catch((error) => console.error("Failed to load store branding:", error));
+    return () => { active = false; };
+  }, []);
 
   // ==========================================
   // FETCH CART COUNT
@@ -216,14 +226,12 @@ const fetchCartCount = useCallback(async () => {
 
               <Link href="/" className="flex items-center gap-3">
 
-                <div className="bg-green-600 p-2 rounded-xl">
-                  <Leaf className="text-white w-6 h-6" />
-                </div>
+                <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-green-600 p-1">{storeSettings.logo ? <img src={storeSettings.logo} alt="" className="h-full w-full object-contain" /> : <Leaf className="h-6 w-6 text-white" />}</div>
 
                 <div className="min-w-0">
 
                   <h2 className="font-extrabold text-gray-900 text-lg">
-                    Bhaji<span className="text-green-600">Wala</span>
+                    {storeSettings.storeName || "BhajiWala"}
                   </h2>
 
                   <div className="flex items-center gap-1 text-gray-500">
@@ -313,14 +321,7 @@ const fetchCartCount = useCallback(async () => {
               href="/"
               className="flex items-center gap-2 font-bold text-2xl shrink-0"
             >
-              <div className="bg-green-600 p-2 rounded-xl">
-                <Leaf className="text-white w-6 h-6" />
-              </div>
-
-              <span className="text-gray-900 whitespace-nowrap">
-                Bhaji
-                <span className="text-green-600">Wala</span>
-              </span>
+              <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-green-600 p-1">{storeSettings.logo ? <img src={storeSettings.logo} alt="" className="h-full w-full object-contain" /> : <Leaf className="h-6 w-6 text-white" />}</div><span className="text-gray-900 whitespace-nowrap">{storeSettings.storeName || "BhajiWala"}</span>
             </Link>
 
             {/* DESKTOP NAVIGATION */}

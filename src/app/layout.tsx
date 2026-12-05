@@ -9,6 +9,7 @@ import Footer from "@/components/Footer";
 import SplashWrapper from "@/components/SplashWrapper";
 
 import { AuthProvider } from "@/context/AuthContext";
+import { ToastProvider } from "@/context/ToastContext";
 
 export const metadata: Metadata = {
   title: "BhajiWala",
@@ -25,15 +26,12 @@ export default function RootLayout({
       <body className="bg-[#F8FAF5] text-gray-900">
 
         <AuthProvider>
-
-          <SplashWrapper />
-
-          <Header />
-
-          <main>{children}</main>
-
-          <Footer />
-
+          <ToastProvider>
+            <SplashWrapper />
+            <Header />
+            <main>{children}</main>
+            <Footer />
+          </ToastProvider>
         </AuthProvider>
 
       </body>

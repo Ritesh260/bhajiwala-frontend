@@ -34,6 +34,7 @@ import {
 } from "lucide-react";
 
 import { useAuth } from "@/context/AuthContext";
+import { useToast } from "@/context/ToastContext";
 
 import {
   getUserProfile,
@@ -77,6 +78,7 @@ const emptyAddress = {
 export default function ProfilePage() {
   const router = useRouter();
   const { user, loading: authLoading, logout } = useAuth();
+  const { confirmAction } = useToast();
 
   const [activeTab, setActiveTab] = useState("profile");
 
@@ -461,9 +463,13 @@ export default function ProfilePage() {
   // =====================================
 
   const handleDeleteAddress = async (id) => {
-    const confirmDelete = window.confirm(
-      "Are you sure you want to delete this address?"
-    );
+    const confirmDelete = await confirmAction({
+      title: "Delete this address?",
+      message: "This saved address will be permanently removed.",
+      confirmLabel: "Delete address",
+      cancelLabel: "Keep address",
+      destructive: true,
+    });
 
     if (!confirmDelete) return;
 
@@ -578,14 +584,18 @@ export default function ProfilePage() {
 
   if (authLoading || pageLoading) {
     return (
-      <div className="min-h-[70vh] flex items-center justify-center bg-gray-50">
-        <div className="text-center">
-          <Loader2 className="w-10 h-10 animate-spin text-green-600 mx-auto" />
-          <p className="mt-3 text-sm font-medium text-gray-500">
-            Loading your account...
-          </p>
+      <main className="min-h-screen animate-pulse bg-[#f7f9f6] pb-12 pt-28">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="h-20 rounded-2xl bg-white" />
+          <div className="mt-7 grid gap-6 lg:grid-cols-4">
+            <div className="h-80 rounded-3xl bg-white" />
+            <div className="space-y-6 lg:col-span-3">
+              <div className="h-48 rounded-3xl bg-white" />
+              <div className="h-72 rounded-3xl bg-white" />
+            </div>
+          </div>
         </div>
-      </div>
+      </main>
     );
   }
 

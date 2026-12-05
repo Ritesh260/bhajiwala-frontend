@@ -11,8 +11,10 @@ import {
 } from "lucide-react";
 
 import { getCoupons } from "@/api/coupon_apis";
+import { useToast } from "@/context/ToastContext";
 
 export default function DiscountCards() {
+  const { showToast } = useToast();
   const [discounts, setDiscounts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -68,7 +70,7 @@ export default function DiscountCards() {
       }, 2000);
     } catch (err) {
       console.error("Copy Coupon Error:", err);
-      alert("Unable to copy coupon code. Please copy it manually.");
+      showToast("Unable to copy the coupon code. Please copy it manually.", "error");
     }
   };
 

@@ -19,6 +19,28 @@ import DeliveryInfo from "./sections/DeliveryInfo";
 
 import api from "@/api/axios";
 
+function TrackOrderSkeleton() {
+  return (
+    <main className="min-h-screen bg-[#F8FAF5] pb-20 pt-28">
+      <div className="mx-auto max-w-7xl animate-pulse px-5">
+        <div className="mx-auto mb-12 max-w-xl space-y-4 text-center">
+          <div className="mx-auto h-8 w-36 rounded-full bg-gray-200" />
+          <div className="mx-auto h-10 w-3/4 rounded bg-gray-200" />
+          <div className="mx-auto h-4 w-2/3 rounded bg-gray-100" />
+        </div>
+        <div className="mb-8 h-32 rounded-3xl bg-white" />
+        <div className="grid gap-8 lg:grid-cols-3">
+          <div className="h-[420px] rounded-3xl bg-white lg:col-span-2" />
+          <div className="space-y-6">
+            <div className="h-48 rounded-3xl bg-white" />
+            <div className="h-48 rounded-3xl bg-white" />
+          </div>
+        </div>
+      </div>
+    </main>
+  );
+}
+
 function TrackOrderContent() {
   const searchParams = useSearchParams();
   const orderId = searchParams.get("orderId");
@@ -261,14 +283,7 @@ function TrackOrderContent() {
 
   // LOADING
   if (loading && !order) {
-    return (
-      <main className="min-h-screen bg-[#F8FAF5] pt-28 pb-20 flex items-center justify-center">
-        <div className="text-center">
-          <div className="w-12 h-12 border-4 border-green-600 border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="mt-4 text-gray-600">Loading your order...</p>
-        </div>
-      </main>
-    );
+    return <TrackOrderSkeleton />;
   }
 
   // ERROR
@@ -510,9 +525,7 @@ export default function TrackOrderPage() {
   return (
     <Suspense
       fallback={
-        <main className="min-h-screen bg-[#F8FAF5] flex items-center justify-center">
-          Loading tracking page...
-        </main>
+        <TrackOrderSkeleton />
       }
     >
       <TrackOrderContent />

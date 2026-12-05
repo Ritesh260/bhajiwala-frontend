@@ -1,147 +1,96 @@
-import Link from "next/link";
-import { ArrowRight, Heart, ShoppingCart, Star } from "lucide-react";
+"use client";
 
-const products = [
-  {
-    id: 1,
-    name: "Fresh Tomato",
-    price: 40,
-    oldPrice: 55,
-    image: "/images/home/products/tomato.png",
-    unit: "1 Kg",
-  },
-  {
-    id: 2,
-    name: "Potato",
-    price: 30,
-    oldPrice: 40,
-    image: "/images/home/products/potato.png",
-    unit: "1 Kg",
-  },
-  {
-    id: 3,
-    name: "Onion",
-    price: 35,
-    oldPrice: 45,
-    image: "/images/home/products/onion.png",
-    unit: "1 Kg",
-  },
-  {
-    id: 4,
-    name: "Capsicum",
-    price: 60,
-    oldPrice: 75,
-    image: "/images/home/products/capsicum.png",
-    unit: "500 g",
-  },
-];
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { getFeaturedProducts } from "@/api/product_apis";
+import ProductCard from "@/components/ProductCard";
+import ProductCardSkeleton from "@/components/ProductCardSkeleton";
 
 export default function FeaturedProducts() {
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const fetchFeaturedProducts = async () => {
+      try {
+        const featuredProducts = await getFeaturedProducts();
+
+        if (isMounted) {
+          setProducts(featuredProducts);
+        }
+      } catch (fetchError) {
+        if (isMounted) {
+          setError(
+            fetchError?.response?.data?.message ||
+              fetchError?.message ||
+              "Unable to load featured products."
+          );
+        }
+      } finally {
+        if (isMounted) setLoading(false);
+      }
+    };
+
+    fetchFeaturedProducts();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
   return (
     <section className="py-24 bg-[#F8FAF5]">
-      <div className="max-w-7xl mx-auto px-6">
-
-        {/* Heading */}
-
-        <div className="flex items-center justify-between mb-14">
-
+      <div className="max-w-7xl mx-auto px-5">
+        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-5 mb-14">
           <div>
-            <span className="text-green-600 uppercase tracking-widest font-semibold">
+            <span className="uppercase tracking-[3px] text-green-600 font-semibold">
               Fresh Picks
             </span>
-
-            <h2 className="text-4xl font-bold mt-2 text-gray-900">
+            <h2 className="text-4xl lg:text-5xl font-bold text-gray-900 mt-3">
               Featured Products
             </h2>
+            <p className="text-gray-600 mt-4 max-w-xl leading-7">
+              Discover fresh vegetables selected for you every day.
+            </p>
           </div>
 
           <Link
             href="/products"
-            className="hidden md:flex items-center gap-2 text-green-600 font-semibold hover:gap-3 transition-all"
+            className="flex items-center gap-2 text-green-600 font-semibold hover:text-green-700 transition"
           >
-            View All
-            <ArrowRight size={18} />
+            View All Products
+            <ArrowRight size={20} />
           </Link>
-
         </div>
 
-        {/* Products */}
-
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-
-          {products.map((item) => (
-
-            <div
-              key={item.id}
-              className="bg-white rounded-3xl p-6 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-2 group"
-            >
-
-              <button className="absolute"></button>
-
-              <div className="flex justify-end">
-
-                <button className="w-10 h-10 rounded-full bg-gray-100 hover:bg-green-600 hover:text-white transition flex items-center justify-center">
-
-                  <Heart size={18} />
-
-                </button>
-
-              </div>
-
-              <div className="h-44 flex items-center justify-center">
-
-                <img
-                  src={item.image}
-                  alt={item.name}
-                  className="w-100 h-100 object-contain group-hover:scale-110 transition duration-300"
-                />
-
-              </div>
-
-              <div className="flex items-center gap-1 text-yellow-500 mt-3">
-
-                <Star size={16} fill="currentColor" />
-                <Star size={16} fill="currentColor" />
-                <Star size={16} fill="currentColor" />
-                <Star size={16} fill="currentColor" />
-                <Star size={16} fill="currentColor" />
-
-              </div>
-
-              <h3 className="font-bold text-xl mt-3 text-gray-900">
-                {item.name}
-              </h3>
-
-              <p className="text-gray-500 mt-1">
-                {item.unit}
-              </p>
-
-              <div className="flex items-center gap-3 mt-4">
-
-                <span className="text-2xl font-bold text-green-600">
-                  ₹{item.price}
-                </span>
-
-                <span className="line-through text-gray-400">
-                  ₹{item.oldPrice}
-                </span>
-
-              </div>
-
-              <button className="w-full mt-6 bg-green-600 hover:bg-green-700 text-white py-3 rounded-2xl flex justify-center items-center gap-2 transition">
-
-                <ShoppingCart size={18} />
-
-                Add to Cart
-
-              </button>
-
-            </div>
-
-          ))}
-
-        </div>
-
+        {loading ? (
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-7">
+            {[1, 2, 3, 4].map((item) => (
+              <ProductCardSkeleton key={item} />
+            ))}
+          </div>
+        ) : error ? (
+          <p role="alert" className="rounded-2xl bg-white p-6 text-center text-red-600">
+            {error}
+          </p>
+        ) : products.length ? (
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-7">
+            {products.map((product) => (
+              <ProductCard
+                key={product._id || product.id}
+                product={product}
+              />
+            ))}
+          </div>
+        ) : (
+          <p className="rounded-2xl bg-white p-6 text-center text-gray-500">
+            No products are available right now.
+          </p>
+        )}
       </div>
     </section>
   );

@@ -11,11 +11,13 @@ import { useAuth } from "@/context/AuthContext";
 
 import { addToCart } from "@/api/cart_apis";
 import { addToWishlist } from "@/api/wishlist_apis";
+import { useToast } from "@/context/ToastContext";
 
 export default function ProductCard({ product }) {
   const router = useRouter();
 
   const { isAuthenticated, loading } = useAuth();
+  const { showToast } = useToast();
 
   const [selectedVariantId, setSelectedVariantId] = useState(
     product?.variants?.[0]?._id || ""
@@ -23,9 +25,8 @@ export default function ProductCard({ product }) {
 
   const [cartLoading, setCartLoading] = useState(false);
   const [wishlistLoading, setWishlistLoading] = useState(false);
-
-  const [message, setMessage] = useState("");
-  const [messageType, setMessageType] = useState("");
+  const [loadedImageSrc, setLoadedImageSrc] = useState("");
+  const [failedImageSrc, setFailedImageSrc] = useState("");
 
   // ==========================================
   // LOGIN PROTECTION
@@ -52,11 +53,21 @@ export default function ProductCard({ product }) {
   // PRODUCT IMAGE
   // ==========================================
 
-  const productImage =
-    product?.images?.find(
-      (image) =>
-        typeof image === "string" && image.trim() !== ""
-    ) || null;
+  const productImage = (() => {
+    const images = Array.isArray(product?.images)
+      ? product.images
+      : [product?.image];
+    const image = images.find((item) =>
+      typeof item === "string"
+        ? item.trim() !== ""
+        : typeof item?.url === "string" && item.url.trim() !== ""
+    );
+
+    return typeof image === "string" ? image : image?.url || null;
+  })();
+  const imageFailed = failedImageSrc === productImage;
+  const imageLoading =
+    Boolean(productImage) && !imageFailed && loadedImageSrc !== productImage;
 
   // ==========================================
   // PRODUCT VARIANTS
@@ -83,6 +94,13 @@ export default function ProductCard({ product }) {
       ? product.discountPrice
       : product?.price || 0;
 
+  const originalPrice = Number(
+    selectedVariant?.price ?? product?.price ?? displayPrice
+  );
+  const rating = Number(product?.rating ?? product?.averageRating ?? 0);
+  const isOutOfStock =
+    product?.stock !== undefined && Number(product.stock) <= 0;
+
   const displayUnitValue = selectedVariant
     ? selectedVariant.unitValue
     : product?.unitValue ?? 1;
@@ -104,60 +122,43 @@ export default function ProductCard({ product }) {
   };
 
   // ==========================================
-  // SHOW MESSAGE
-  // ==========================================
-
-  const showMessage = (text, type = "success") => {
-    setMessage(text);
-    setMessageType(type);
-  };
-
-  // ==========================================
   // ADD TO CART
   // ==========================================
 
- 
-const handleAddToCart = async () => {
-  if (!requireLogin()) return;
+  const handleAddToCart = async () => {
+    if (!requireLogin()) return;
 
-  if (variants.length > 0 && !selectedVariant) {
-    showMessage("Please select a quantity", "error");
-    return;
-  }
+    if (variants.length > 0 && !selectedVariant) {
+      showToast("Please select a quantity.", "error");
+      return;
+    }
 
-  // Shared stock: always use parent product stock
-  const availableStock = Number(product?.stock ?? 0);
+    if (isOutOfStock) {
+      showToast("This product is out of stock.", "error");
+      return;
+    }
 
-  if (availableStock <= 0) {
-    showMessage("Product is out of stock", "error");
-    return;
-  }
+    try {
+      setCartLoading(true);
 
-  try {
-    setCartLoading(true);
-    setMessage("");
+      const response = await addToCart(
+        product._id,
+        1,
+        selectedVariant?._id || null
+      );
 
-    const response = await addToCart(
-      product._id,
-      1,
-      selectedVariant?._id || null
-    );
-
-    showMessage(
-      response.message || "Added to cart successfully",
-      "success"
-    );
-  } catch (error) {
-    showMessage(
-      error.response?.data?.message ||
-        "Unable to add product to cart",
-      "error"
-    );
-  } finally {
-    setCartLoading(false);
-  }
-};
-
+      showToast(response.message || "Added to cart successfully.");
+      window.dispatchEvent(new Event("cartUpdated"));
+    } catch (error) {
+      showToast(
+        error.response?.data?.message ||
+          "Unable to add product to cart.",
+        "error"
+      );
+    } finally {
+      setCartLoading(false);
+    }
+  };
 
   // ==========================================
   // ADD TO WISHLIST
@@ -167,19 +168,16 @@ const handleAddToCart = async () => {
     if (!requireLogin()) return;
 
     try {
-      setWishlistLoading(true);
-      setMessage("");
+    setWishlistLoading(true);
 
       const response = await addToWishlist(product._id);
 
-      showMessage(
-        response.message || "Added to wishlist successfully",
-        "success"
-      );
+    showToast(response.message || "Added to wishlist successfully.");
+      window.dispatchEvent(new Event("wishlistUpdated"));
     } catch (error) {
-      showMessage(
+    showToast(
         error.response?.data?.message ||
-          "Unable to add to wishlist",
+        "Unable to add to wishlist.",
         "error"
       );
     } finally {
@@ -199,7 +197,11 @@ const handleAddToCart = async () => {
       <div className="relative h-64 bg-[#F8FAF5] flex items-center justify-center overflow-hidden">
 
         <span className="absolute top-4 left-4 bg-green-600 text-white text-xs font-medium px-3 py-1 rounded-full z-10">
-          {product?.featured ? "Featured" : "Fresh"}
+          {isOutOfStock
+            ? "Out of stock"
+            : product?.featured || product?.isFeatured
+              ? "Featured"
+              : "Fresh"}
         </span>
 
         {/* WISHLIST */}
@@ -219,17 +221,29 @@ const handleAddToCart = async () => {
 
         {/* PRODUCT IMAGE */}
 
-        {productImage ? (
-          <Image
-            src={productImage}
-            alt={product?.name || "Product"}
-            width={220}
-            height={220}
-            className="object-contain group-hover:scale-110 transition duration-500"
-          />
+        {productImage && !imageFailed ? (
+          <>
+            {imageLoading && (
+              <div
+                aria-hidden="true"
+                className="absolute inset-8 animate-pulse rounded-3xl bg-gray-200"
+              />
+            )}
+            <Image
+              src={productImage}
+              alt={product?.name || "Product"}
+              width={220}
+              height={220}
+              onLoad={() => setLoadedImageSrc(productImage)}
+              onError={() => setFailedImageSrc(productImage)}
+              className={`object-contain transition duration-500 group-hover:scale-110 ${
+                imageLoading ? "opacity-0" : "opacity-100"
+              }`}
+            />
+          </>
         ) : (
-          <div className="text-green-600 font-semibold">
-            No Image
+          <div className="text-center text-sm font-semibold text-gray-400">
+            Image unavailable
           </div>
         )}
       </div>
@@ -239,7 +253,9 @@ const handleAddToCart = async () => {
       <div className="p-6">
 
         <p className="text-sm text-green-600 font-semibold">
-          {product?.category?.name || "Vegetables"}
+          {typeof product?.category === "string"
+            ? product.category
+            : product?.category?.name || "Vegetables"}
         </p>
 
         <Link
@@ -255,13 +271,13 @@ const handleAddToCart = async () => {
           {[1, 2, 3, 4, 5].map((star) => (
             <Star
               key={star}
-              fill="currentColor"
+              fill={star <= Math.round(rating) ? "currentColor" : "none"}
               size={16}
             />
           ))}
 
           <span className="ml-2 text-gray-500 text-sm">
-            (5.0)
+            {rating > 0 ? rating.toFixed(1) : "New"}
           </span>
         </div>
 
@@ -275,6 +291,11 @@ const handleAddToCart = async () => {
               <h3 className="text-3xl font-bold text-gray-900">
                 ₹{displayPrice}
               </h3>
+              {originalPrice > Number(displayPrice) && (
+                <p className="text-sm text-gray-400 line-through">
+                  ₹{originalPrice}
+                </p>
+              )}
 
               <p className="text-gray-500 mt-1">
                 / {formatQuantity(displayUnitValue, displayUnit)}
@@ -286,9 +307,9 @@ const handleAddToCart = async () => {
             <button
               type="button"
               onClick={handleAddToCart}
-              disabled={loading || cartLoading}
+              disabled={loading || cartLoading || isOutOfStock}
               aria-label={`Add ${product?.name || "product"} to cart`}
-              className="bg-green-600 hover:bg-green-700 text-white w-14 h-14 rounded-2xl flex items-center justify-center transition disabled:opacity-50"
+              className="bg-green-600 hover:bg-green-700 text-white w-14 h-14 rounded-2xl flex items-center justify-center transition disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {cartLoading ? (
                 <span className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -322,10 +343,7 @@ const handleAddToCart = async () => {
                     <button
                       type="button"
                       key={variant?._id}
-                      onClick={() => {
-                        setSelectedVariantId(variant._id);
-                        setMessage("");
-                      }}
+                      onClick={() => setSelectedVariantId(variant._id)}
                       className={`text-xs font-medium px-3 py-2 rounded-lg border transition ${
                         isSelected
                           ? "bg-green-600 text-white border-green-600"
@@ -344,20 +362,6 @@ const handleAddToCart = async () => {
 
               </div>
             </div>
-          )}
-
-          {/* SUCCESS / ERROR MESSAGE */}
-
-          {message && (
-            <p
-              className={`mt-4 text-xs font-medium ${
-                messageType === "success"
-                  ? "text-green-600"
-                  : "text-red-500"
-              }`}
-            >
-              {message}
-            </p>
           )}
 
         </div>

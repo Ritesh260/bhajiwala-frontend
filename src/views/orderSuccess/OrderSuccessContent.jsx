@@ -11,10 +11,29 @@ import {
   Truck,
   ArrowRight,
   Receipt,
-  Loader2,
 } from "lucide-react";
 
 import { getOrderById } from "@/api/order_apis";
+
+export function OrderSuccessSkeleton() {
+  return (
+    <main className="min-h-screen bg-[#F8FAF5] px-5 py-20">
+      <div className="mx-auto max-w-2xl animate-pulse rounded-[35px] border border-gray-100 bg-white p-8 text-center shadow-xl lg:p-12">
+        <div className="mx-auto h-28 w-28 rounded-full bg-gray-200" />
+        <div className="mx-auto mt-8 h-10 w-2/3 rounded bg-gray-200" />
+        <div className="mx-auto mt-4 h-5 w-full rounded bg-gray-100" />
+        <div className="mx-auto mt-2 h-5 w-3/4 rounded bg-gray-100" />
+        <div className="mt-10 grid gap-4 sm:grid-cols-3">
+          {[1, 2, 3].map((item) => (
+            <div key={item} className="h-28 rounded-2xl bg-gray-100" />
+          ))}
+        </div>
+        <div className="mt-6 h-16 rounded-2xl bg-gray-100" />
+        <div className="mt-10 h-14 rounded-2xl bg-gray-200" />
+      </div>
+    </main>
+  );
+}
 
 export default function OrderSuccessContent() {
   const searchParams = useSearchParams();
@@ -62,19 +81,7 @@ export default function OrderSuccessContent() {
       : order?.paymentMethod || "Cash on Delivery";
 
   if (loading) {
-    return (
-      <main className="min-h-screen bg-[#F8FAF5] flex items-center justify-center px-5">
-        <div className="text-center">
-          <Loader2
-            size={42}
-            className="animate-spin text-green-600 mx-auto"
-          />
-          <p className="mt-4 text-gray-600">
-            Loading your order details...
-          </p>
-        </div>
-      </main>
-    );
+    return <OrderSuccessSkeleton />;
   }
 
   if (error || !order) {

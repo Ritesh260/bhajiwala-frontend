@@ -1,57 +1,71 @@
-import Image from "next/image";
+"use client";
 
-const gallery = [
-  "/images/gallery/1.jpg",
-  "/images/gallery/2.jpg",
-  "/images/gallery/3.jpg",
-  "/images/gallery/4.jpg",
-  "/images/gallery/5.jpg",
-  "/images/gallery/6.jpg",
-];
+import { useEffect, useState } from "react";
+import Image from "next/image";
+import { getGalleryItems } from "@/api/gallery_apis";
 
 export default function ShopGallerySection() {
+  const [gallery, setGallery] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    getGalleryItems()
+      .then((items) => {
+        if (active) setGallery(items);
+      })
+      .catch((error) => console.error("Failed to load shop gallery:", error))
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
-    <section className="py-24 bg-[#F8FAF5]">
-
-      <div className="max-w-7xl mx-auto px-6">
-
-        <div className="text-center mb-16">
-
-          <span className="uppercase tracking-[4px] text-green-600 font-semibold">
+    <section className="bg-[#F8FAF5] py-24">
+      <div className="mx-auto max-w-7xl px-6">
+        <div className="mb-16 text-center">
+          <span className="font-semibold uppercase tracking-[4px] text-green-600">
             Gallery
           </span>
-
-          <h2 className="text-4xl sm:text-5xl font-bold mt-4">
-            Our Shop Gallery
-          </h2>
-
+          <h2 className="mt-4 text-4xl font-bold sm:text-5xl">Our Shop Gallery</h2>
         </div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-
-          {gallery.map((img, index) => (
-
-            <div
-              key={index}
-              className="overflow-hidden rounded-3xl group shadow-md"
-            >
-
-              <Image
-                src={img}
-                alt="Gallery"
-                width={500}
-                height={400}
-                className="w-full h-80 object-cover group-hover:scale-110 transition duration-500"
-              />
-
-            </div>
-
-          ))}
-
-        </div>
-
+        {loading ? (
+          <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3" aria-label="Loading gallery">
+            {Array.from({ length: 6 }, (_, index) => (
+              <div key={index} className="h-80 animate-pulse rounded-3xl bg-gray-200" />
+            ))}
+          </div>
+        ) : gallery.length ? (
+          <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+            {gallery.map((item) => (
+              <div key={item._id} className="group overflow-hidden rounded-3xl shadow-md">
+                <Image
+                  src={item.image}
+                  alt={item.alt || item.title || "BhajiWala shop gallery"}
+                  width={800}
+                  height={640}
+                  className="h-80 w-full object-cover transition duration-500 group-hover:scale-110"
+                />
+                {item.title && (
+                  <div className="bg-white px-5 py-4">
+                    <h3 className="font-semibold text-gray-900">{item.title}</h3>
+                    {item.caption && <p className="mt-1 text-sm text-gray-600">{item.caption}</p>}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="rounded-2xl bg-white p-8 text-center text-gray-500">
+            Shop photos will appear here soon.
+          </p>
+        )}
       </div>
-
     </section>
   );
 }

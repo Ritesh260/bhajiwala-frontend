@@ -3,12 +3,13 @@ import Link from "next/link";
 import {
   ChevronRight,
   Grid2X2,
-  Leaf,
-  Apple,
-  Carrot,
 } from "lucide-react";
 
-export default function HeroSection() {
+export default function HeroSection({
+  categoryCount = 0,
+  productCount = 0,
+  loading = false,
+}) {
   return (
     <section className="relative overflow-hidden bg-[#F8FAF5] pt-32 lg:pt-40 pb-20 lg:pb-28">
       <div className="absolute top-0 right-0 w-[450px] h-[450px] bg-green-100 rounded-full blur-3xl opacity-70"></div>
@@ -61,11 +62,23 @@ export default function HeroSection() {
 
             <div className="grid grid-cols-3 gap-4 mt-14">
               <div className="rounded-2xl bg-white p-4 shadow-sm border border-gray-100">
-                <h3 className="text-2xl font-bold text-gray-900">20+</h3>
+                <h3 className="text-2xl font-bold text-gray-900">
+                  {loading ? (
+                    <span className="inline-block h-7 w-12 animate-pulse rounded bg-gray-200" />
+                  ) : (
+                    categoryCount
+                  )}
+                </h3>
                 <p className="text-sm text-gray-500 mt-1">Categories</p>
               </div>
               <div className="rounded-2xl bg-white p-4 shadow-sm border border-gray-100">
-                <h3 className="text-2xl font-bold text-gray-900">150+</h3>
+                <h3 className="text-2xl font-bold text-gray-900">
+                  {loading ? (
+                    <span className="inline-block h-7 w-12 animate-pulse rounded bg-gray-200" />
+                  ) : (
+                    productCount
+                  )}
+                </h3>
                 <p className="text-sm text-gray-500 mt-1">Products</p>
               </div>
               <div className="rounded-2xl bg-white p-4 shadow-sm border border-gray-100">

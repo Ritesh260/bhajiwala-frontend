@@ -3,7 +3,7 @@
 import { Search, SlidersHorizontal, Grid2X2, LayoutList } from "lucide-react";
 import { useState } from "react";
 
-export default function ProductsToolbar() {
+export default function ProductsToolbar({ productCount = 0, loading = false }) {
   const [view, setView] = useState("grid");
 
   return (
@@ -37,7 +37,7 @@ export default function ProductsToolbar() {
           <div className="text-gray-600 font-medium">
             Showing
             <span className="font-bold text-green-600 mx-2">
-              24
+              {loading ? "…" : productCount}
             </span>
             Products
           </div>

@@ -1,109 +1,59 @@
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+"use client";
 
-const categories = [
-  {
-    id: 1,
-    name: "Leafy",
-    image: "/images/hero/leafy.png",
-  },
-  {
-    id: 2,
-    name: "Root",
-    image: "/images/home/root.png",
-  },
-  {
-    id: 3,
-    name: "Fruits",
-    image: "/images/home/fruits.png",
-  },
-  {
-    id: 4,
-    name: "Organic",
-    image: "/images/home/organic.png",
-  },
-  {
-    id: 5,
-    name: "Seasonal",
-    image: "/images/home/seasonal.png",
-  },
-  {
-    id: 6,
-    name: "Herbs",
-    image: "/images/home/herbs.png",
-  },
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { ArrowRight } from "lucide-react";
+import { getCategoryList } from "@/api/category_apis";
+
+const images = [
+  "/images/hero/leafy.png",
+  "/images/home/root.png",
+  "/images/home/fruits.png",
+  "/images/home/organic.png",
+  "/images/home/seasonal.png",
+  "/images/home/herbs.png",
 ];
 
 export default function CategoriesSection() {
+  const [categories, setCategories] = useState([]);
+
+  useEffect(() => {
+    let active = true;
+    getCategoryList()
+      .then((items) => {
+        if (active) setCategories(items.slice(0, 6));
+      })
+      .catch((error) => console.error("Failed to load categories:", error));
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
-    <section className="py-24 bg-white">
-
-      <div className="max-w-7xl mx-auto px-6">
-
-        {/* Heading */}
-
-        <div className="flex items-center justify-between mb-14">
-
+    <section className="bg-white py-24">
+      <div className="mx-auto max-w-7xl px-6">
+        <div className="mb-14 flex items-center justify-between">
           <div>
-
-            <span className="text-green-600 font-semibold uppercase tracking-wider">
-              Categories
-            </span>
-
-            <h2 className="text-4xl font-bold text-gray-900 mt-2">
-              Shop by Category
-            </h2>
-
+            <span className="font-semibold uppercase tracking-wider text-green-600">Categories</span>
+            <h2 className="mt-2 text-4xl font-bold text-gray-900">Shop by Category</h2>
           </div>
-
-          <Link
-            href="/category"
-            className="hidden md:flex items-center gap-2 text-green-600 font-semibold hover:gap-3 transition-all"
-          >
-            View All
-
-            <ArrowRight size={18} />
-
+          <Link href="/category" className="hidden items-center gap-2 font-semibold text-green-600 transition-all hover:gap-3 md:flex">
+            View All <ArrowRight size={18} />
           </Link>
-
         </div>
-
-        {/* Categories */}
-
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-8">
-
-          {categories.map((item) => (
-            <Link
-              href="/category"
-              key={item.id}
-              className="group"
-            >
-
-              <div className="bg-[#F8FAF5] rounded-3xl p-6 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-2">
-
-                <div className="w-24 h-24 mx-auto rounded-full bg-white flex items-center justify-center">
-
-                  <img
-                    src={item.image}
-                    alt={item.name}
-                    className="w-16 h-16 object-contain group-hover:scale-110 transition"
-                  />
-
+        <div className="grid grid-cols-2 gap-8 md:grid-cols-3 lg:grid-cols-6">
+          {categories.map((item, index) => (
+            <Link href={`/products?category=${encodeURIComponent(item.slug)}`} key={item._id || item.slug} className="group">
+              <div className="rounded-3xl bg-[#F8FAF5] p-6 shadow-sm transition-all duration-300 hover:-translate-y-2 hover:shadow-xl">
+                <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-white">
+                  <img src={item.image || images[index % images.length]} alt={item.name} className="h-16 w-16 object-contain transition group-hover:scale-110" />
                 </div>
-
-                <h3 className="text-center mt-6 font-semibold text-gray-800">
-                  {item.name}
-                </h3>
-
+                <h3 className="mt-6 text-center font-semibold text-gray-800">{item.name}</h3>
               </div>
-
             </Link>
           ))}
-
         </div>
-
       </div>
-
     </section>
   );
 }
