@@ -2,6 +2,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 
 import DeliveryAddress from "./sections/DeliveryAddress";
 import PaymentMethod from "./sections/PaymentMethod";
@@ -9,8 +10,11 @@ import OrderSummary from "./sections/OrderSummary";
 import PlaceOrder from "./sections/PlaceOrder";
 
 import { getCheckoutSummary } from "@/api/checkout_apis";
+import { useAuth } from "@/context/AuthContext";
 
 export default function CheckoutPage() {
+  const router = useRouter();
+  const { isAuthenticated, loading: authLoading } = useAuth();
   const [selectedAddress, setSelectedAddress] = useState(null);
 
   const [couponCode, setCouponCode] = useState("");
@@ -60,8 +64,14 @@ export default function CheckoutPage() {
   }, [selectedAddress, couponCode]);
 
   useEffect(() => {
-    fetchCheckoutSummary();
-  }, [fetchCheckoutSummary]);
+    if (authLoading) return;
+    if (!isAuthenticated) {
+      router.replace("/login?redirect=%2Fcheckout");
+      return;
+    }
+    const timer = window.setTimeout(fetchCheckoutSummary, 0);
+    return () => window.clearTimeout(timer);
+  }, [authLoading, isAuthenticated, router, fetchCheckoutSummary]);
 
   // ==========================================
   // ADDRESS SELECTION
@@ -82,6 +92,10 @@ export default function CheckoutPage() {
   const handleRemoveCoupon = () => {
     setCouponCode("");
   };
+
+  if (authLoading || !isAuthenticated) {
+    return <main className="flex min-h-[60vh] items-center justify-center bg-[#F8FAF5] text-sm text-gray-500">{authLoading ? "Restoring your session…" : "Taking you to login…"}</main>;
+  }
 
   return (
     <main className="min-h-screen bg-[#F8FAF5] pt-28 pb-20">

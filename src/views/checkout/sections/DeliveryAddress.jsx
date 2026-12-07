@@ -493,8 +493,8 @@ export default function DeliveryAddress({
               </p>
 
               <p className="text-sm text-gray-600 mb-4">
-                Capture your current GPS location so our delivery
-                partner can find your delivery address accurately.
+                Required to match your order with a nearby delivery partner.
+                Capture GPS for this address before placing your order.
               </p>
 
               <button

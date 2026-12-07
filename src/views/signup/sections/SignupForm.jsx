@@ -1,327 +1,104 @@
-
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-
-import {
-  User,
-  Mail,
-  Phone,
-  Lock,
-  Eye,
-  EyeOff,
-  ArrowRight,
-} from "lucide-react";
-
+import { ArrowRight, Leaf, Loader2 } from "lucide-react";
 import api from "@/api/axios";
 import { useAuth } from "@/context/AuthContext";
+import { useToast } from "@/context/ToastContext";
 
-export default function SignupForm() {
+const cleanDigits = (value, length) => value.replace(/\D/g, "").slice(0, length);
+
+export default function SignupForm({ initialPhone = "", redirectPath = "" }) {
   const router = useRouter();
-
   const { login } = useAuth();
-
-  const [showPassword, setShowPassword] = useState(false);
-
-  const [formData, setFormData] = useState({
-    name: "",
-    phone: "",
-    email: "",
-    password: "",
-    confirmPassword: "",
+  const { showToast } = useToast();
+  const [form, setForm] = useState(() => {
+    return { name: "", phone: /^[6-9]\d{9}$/.test(initialPhone) ? initialPhone : "", email: "", password: "" };
   });
-
-  const [agreeTerms, setAgreeTerms] = useState(false);
-
+  const [otp, setOtp] = useState("");
+  const [maskedEmail, setMaskedEmail] = useState("");
+  const [step, setStep] = useState("details");
+  const [cooldown, setCooldown] = useState(0);
+  const [expiresIn, setExpiresIn] = useState(0);
   const [loading, setLoading] = useState(false);
-
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
+  const otpInput = useRef(null);
 
-  // ==========================================
-  // HANDLE INPUT CHANGE
-  // ==========================================
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
-
-  // ==========================================
-  // SIGNUP API
-  // ==========================================
-
-  const handleSignup = async (e) => {
-    e.preventDefault();
-
+  useEffect(() => {
+    if (!cooldown) return undefined;
+    const timer = window.setTimeout(() => setCooldown((value) => value - 1), 1000);
+    return () => window.clearTimeout(timer);
+  }, [cooldown]);
+  useEffect(() => {
+    if (step !== "verify" || !expiresIn) return undefined;
+    const timer = window.setTimeout(() => setExpiresIn((value) => value - 1), 1000);
+    return () => window.clearTimeout(timer);
+  }, [step, expiresIn]);
+  const update = (event) => setForm((current) => ({ ...current, [event.target.name]: event.target.name === "phone" ? cleanDigits(event.target.value, 10) : event.target.value }));
+  const requestCode = async () => {
     setError("");
-    setSuccess("");
-
-    if (
-      !formData.name.trim() ||
-      !formData.phone.trim() ||
-      !formData.email.trim() ||
-      !formData.password ||
-      !formData.confirmPassword
-    ) {
-      setError("Please fill all fields");
+    if (loading || cooldown) return;
+    if (!form.name.trim() || !/^[6-9]\d{9}$/.test(form.phone) || !form.email.trim() || form.password.length < 6) {
+      setError("Enter your name, a valid 10-digit mobile number, email, and a password of at least 6 characters.");
       return;
     }
-
-    if (!/^[6-9]\d{9}$/.test(formData.phone.trim())) {
-      setError("Please enter a valid 10-digit mobile number");
-      return;
-    }
-
-    if (formData.password.length < 6) {
-      setError("Password must be at least 6 characters");
-      return;
-    }
-
-    if (formData.password !== formData.confirmPassword) {
-      setError("Passwords do not match");
-      return;
-    }
-
-    if (!agreeTerms) {
-      setError("Please accept Terms & Conditions");
-      return;
-    }
-
     try {
       setLoading(true);
-
-      const response = await api.post("/user/auth/register", {
-        name: formData.name.trim(),
-        phone: formData.phone.trim(),
-        email: formData.email.trim().toLowerCase(),
-        password: formData.password,
-      });
-
-      if (response.data.success) {
-        // Save Customer Token and User
-        login(
-          response.data.token,
-          response.data.user
-        );
-
-        setSuccess("Account created successfully!");
-
-        // Redirect to Homepage
-        setTimeout(() => {
-          router.push("/");
-        }, 700);
-      }
+      const response = await api.post("/user/auth/registration/request-otp", { phone: form.phone, email: form.email });
+      setStep("verify");
+      setMaskedEmail(response.data.maskedEmail || form.email);
+      setOtp("");
+      setCooldown(60);
+      setExpiresIn(300);
+      showToast(`A verification code was sent to ${response.data.maskedEmail || form.email}.`);
     } catch (err) {
-      setError(
-        err.response?.data?.message ||
-        "Something went wrong. Please try again."
-      );
+      setError(err.response?.data?.message || "Unable to send a verification code. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+  const finishSignup = async (event) => {
+    event.preventDefault();
+    if (loading) return;
+    if (!/^\d{6}$/.test(otp)) { setError("Enter the 6-digit verification code."); return; }
+    try {
+      setLoading(true);
+      const response = await api.post("/user/auth/registration/verify-otp", { ...form, otp });
+      login(response.data.token, response.data.user);
+      showToast("Your BhajiWala account is ready.");
+      const safePath = redirectPath.startsWith("/") && !redirectPath.startsWith("//") ? redirectPath : "/";
+      router.replace(safePath);
+    } catch (err) {
+      setError(err.response?.data?.message || "We couldn’t verify this code. Please try again.");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="w-full max-w-lg bg-white rounded-[35px] shadow-xl border border-gray-100 p-8 sm:p-10">
-
-      {/* Heading */}
-
-      <div className="text-center">
-
-        <h1 className="text-3xl font-bold text-gray-900">
-          Create Account 🌱
-        </h1>
-
-        <p className="text-gray-500 mt-3">
-          Join BhajiWala and enjoy fresh delivery
-        </p>
-
+    <section className="w-full max-w-lg overflow-hidden rounded-[2rem] border border-gray-100 bg-white shadow-xl">
+      <div className="bg-green-700 px-8 py-7 text-white"><div className="flex items-center gap-2 text-sm font-semibold"><Leaf size={19} /> BhajiWala</div><h1 className="mt-5 text-2xl font-bold">{step === "details" ? "Create your account" : "Verify your email"}</h1><p className="mt-2 text-sm text-green-50">{step === "details" ? "Join us for fresh groceries, delivered." : `Enter the code sent to ${maskedEmail}`}</p></div>
+      <div className="p-7 sm:p-8">
+        <form onSubmit={step === "details" ? (event) => { event.preventDefault(); requestCode(); } : finishSignup} className="space-y-4">
+          {step === "details" ? <>
+            <label className="block text-sm font-semibold text-gray-700">Full name<input name="name" value={form.name} onChange={update} autoComplete="name" className="mt-2 w-full rounded-xl border border-gray-300 px-4 py-3 font-normal outline-none focus:border-green-600" required /></label>
+            <label className="block text-sm font-semibold text-gray-700">Mobile number<div className="mt-2 flex overflow-hidden rounded-xl border border-gray-300 focus-within:border-green-600"><span className="border-r bg-gray-50 px-4 py-3 font-normal text-gray-600">+91</span><input name="phone" type="tel" inputMode="numeric" autoComplete="tel-national" maxLength={10} value={form.phone} onChange={update} placeholder="10-digit number" className="min-w-0 flex-1 px-4 py-3 font-normal outline-none" required /></div></label>
+            <label className="block text-sm font-semibold text-gray-700">Email address<input name="email" type="email" value={form.email} onChange={update} autoComplete="email" className="mt-2 w-full rounded-xl border border-gray-300 px-4 py-3 font-normal outline-none focus:border-green-600" required /></label>
+            <label className="block text-sm font-semibold text-gray-700">Password<input name="password" type="password" value={form.password} onChange={update} autoComplete="new-password" minLength={6} className="mt-2 w-full rounded-xl border border-gray-300 px-4 py-3 font-normal outline-none focus:border-green-600" required /></label>
+          </> : <>
+            <div className="flex items-center justify-between rounded-xl bg-green-50 p-3 text-sm text-green-800"><span>+91 {form.phone}</span><button type="button" disabled={loading} onClick={() => { setStep("details"); setError(""); }} className="font-semibold underline">Change</button></div>
+            <label className="block text-sm font-semibold text-gray-700" htmlFor="signup-otp">6-digit verification code</label>
+            <input ref={otpInput} id="signup-otp" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={otp} onChange={(event) => setOtp(cleanDigits(event.target.value, 6))} placeholder="· · · · · ·" className="w-full rounded-xl border border-gray-300 px-4 py-4 text-center text-2xl tracking-[0.6em] outline-none focus:border-green-600" />
+            <p className="text-xs text-gray-500">Code expires in {Math.floor(expiresIn / 60)}:{String(expiresIn % 60).padStart(2, "0")}.</p>
+            <button type="button" disabled={loading || cooldown > 0} onClick={requestCode} className="w-full py-2 text-sm font-semibold text-green-700 disabled:text-gray-400">{cooldown ? `Resend code in ${cooldown}s` : "Resend code"}</button>
+          </>}
+          {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+          <button type="submit" disabled={loading || (step === "verify" && otp.length !== 6)} className="flex w-full items-center justify-center gap-2 rounded-xl bg-green-700 py-4 font-semibold text-white hover:bg-green-800 disabled:opacity-50">{loading ? <><Loader2 className="animate-spin" size={19} /> Please wait…</> : step === "details" ? <>Send verification code <ArrowRight size={19} /></> : "Verify and create account"}</button>
+          <p className="pt-2 text-center text-sm text-gray-500">Already have an account? <Link href="/login" className="font-semibold text-green-700 hover:underline">Login with OTP</Link></p>
+        </form>
       </div>
-
-      <form onSubmit={handleSignup} className="mt-8 space-y-5">
-
-        {/* Name */}
-
-        <div className="relative">
-
-          <User
-            size={20}
-            className="absolute left-4 top-4 text-gray-400"
-          />
-
-          <input
-            type="text"
-            name="name"
-            value={formData.name}
-            onChange={handleChange}
-            placeholder="Full Name"
-            className="w-full pl-12 pr-5 py-4 rounded-2xl border border-gray-200 outline-none focus:border-green-600 transition"
-          />
-
-        </div>
-
-        {/* Phone */}
-
-        <div className="relative">
-
-          <Phone
-            size={20}
-            className="absolute left-4 top-4 text-gray-400"
-          />
-
-          <input
-            type="tel"
-            name="phone"
-            value={formData.phone}
-            onChange={handleChange}
-            placeholder="Mobile Number"
-            maxLength={10}
-            className="w-full pl-12 pr-5 py-4 rounded-2xl border border-gray-200 outline-none focus:border-green-600 transition"
-          />
-
-        </div>
-
-        {/* Email */}
-
-        <div className="relative">
-
-          <Mail
-            size={20}
-            className="absolute left-4 top-4 text-gray-400"
-          />
-
-          <input
-            type="email"
-            name="email"
-            value={formData.email}
-            onChange={handleChange}
-            placeholder="Email Address"
-            className="w-full pl-12 pr-5 py-4 rounded-2xl border border-gray-200 outline-none focus:border-green-600 transition"
-          />
-
-        </div>
-
-        {/* Password */}
-
-        <div className="relative">
-
-          <Lock
-            size={20}
-            className="absolute left-4 top-4 text-gray-400"
-          />
-
-          <input
-            type={showPassword ? "text" : "password"}
-            name="password"
-            value={formData.password}
-            onChange={handleChange}
-            placeholder="Password"
-            className="w-full pl-12 pr-12 py-4 rounded-2xl border border-gray-200 outline-none focus:border-green-600 transition"
-          />
-
-          <button
-            type="button"
-            onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-4 top-4 text-gray-400"
-          >
-            {showPassword ? (
-              <EyeOff size={20} />
-            ) : (
-              <Eye size={20} />
-            )}
-          </button>
-
-        </div>
-
-        {/* Confirm Password */}
-
-        <div className="relative">
-
-          <Lock
-            size={20}
-            className="absolute left-4 top-4 text-gray-400"
-          />
-
-          <input
-            type="password"
-            name="confirmPassword"
-            value={formData.confirmPassword}
-            onChange={handleChange}
-            placeholder="Confirm Password"
-            className="w-full pl-12 pr-5 py-4 rounded-2xl border border-gray-200 outline-none focus:border-green-600 transition"
-          />
-
-        </div>
-
-        {/* Terms */}
-
-        <label className="flex items-center gap-2 text-sm text-gray-600">
-
-          <input
-            type="checkbox"
-            checked={agreeTerms}
-            onChange={(e) => setAgreeTerms(e.target.checked)}
-            className="accent-green-600"
-          />
-
-          I agree with Terms & Conditions
-
-        </label>
-
-        {/* Error */}
-
-        {error && (
-          <p className="text-red-600 text-sm bg-red-50 p-3 rounded-xl">
-            {error}
-          </p>
-        )}
-
-        {/* Success */}
-
-        {success && (
-          <p className="text-green-700 text-sm bg-green-50 p-3 rounded-xl">
-            {success}
-          </p>
-        )}
-
-        {/* Submit Button */}
-
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 disabled:bg-green-400 text-white py-4 rounded-2xl font-semibold transition"
-        >
-
-          {loading ? "Creating Account..." : "Create Account"}
-
-          {!loading && <ArrowRight size={20} />}
-
-        </button>
-
-        {/* Login */}
-
-        <p className="text-center text-gray-500 mt-5">
-
-          Already have an account?
-
-          <Link
-            href="/login"
-            className="text-green-600 font-semibold ml-2"
-          >
-            Sign In
-          </Link>
-
-        </p>
-
-      </form>
-
-    </div>
+    </section>
   );
 }

@@ -1,7 +1,7 @@
 import SignupForm from "./sections/SignupForm";
 
 
-export default function SignupPage() {
+export default function SignupPage({ initialPhone = "", redirectPath = "" }) {
 
 
   return (
@@ -15,7 +15,7 @@ export default function SignupPage() {
         <div className="flex justify-center">
 
 
-          <SignupForm />
+          <SignupForm initialPhone={initialPhone} redirectPath={redirectPath} />
 
 
         </div>

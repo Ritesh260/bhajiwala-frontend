@@ -31,6 +31,30 @@ export default function PlaceOrder({
       return;
     }
 
+    const rawLatitude = selectedAddress.latitude;
+    const rawLongitude = selectedAddress.longitude;
+    const latitude = Number(rawLatitude);
+    const longitude = Number(rawLongitude);
+    if (
+      rawLatitude === null ||
+      rawLatitude === undefined ||
+      rawLatitude === "" ||
+      rawLongitude === null ||
+      rawLongitude === undefined ||
+      rawLongitude === "" ||
+      !Number.isFinite(latitude) ||
+      !Number.isFinite(longitude) ||
+      latitude < -90 ||
+      latitude > 90 ||
+      longitude < -180 ||
+      longitude > 180
+    ) {
+      setError(
+        "Capture GPS location for this delivery address before placing your order."
+      );
+      return;
+    }
+
     if (!summary) {
       setError("Please wait for your order summary.");
       return;

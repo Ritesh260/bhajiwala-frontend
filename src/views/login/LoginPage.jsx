@@ -2,7 +2,7 @@ import LoginForm from "./sections/LoginForm";
 import Benefits from "./sections/Benefits";
 
 
-export default function LoginPage() {
+export default function LoginPage({ redirectPath = "" }) {
 
 
   return (
@@ -36,7 +36,7 @@ export default function LoginPage() {
           <div className="flex justify-center">
 
 
-            <LoginForm />
+            <LoginForm redirectPath={redirectPath} />
 
 
           </div>

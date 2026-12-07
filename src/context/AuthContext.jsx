@@ -3,6 +3,7 @@
 
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useState,
@@ -16,6 +17,12 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(null);
   const [loading, setLoading] = useState(true);
+
+  const logout = useCallback(() => {
+    localStorage.removeItem("userToken");
+    setToken(null);
+    setUser(null);
+  }, []);
 
   // ==========================================
   // RESTORE LOGIN SESSION
@@ -40,7 +47,7 @@ export function AuthProvider({ children }) {
         } else {
           logout();
         }
-      } catch (error) {
+      } catch {
         localStorage.removeItem("userToken");
         setToken(null);
         setUser(null);
@@ -50,7 +57,7 @@ export function AuthProvider({ children }) {
     };
 
     restoreSession();
-  }, []);
+  }, [logout]);
 
   // ==========================================
   // LOGIN / SAVE USER SESSION
@@ -61,17 +68,6 @@ export function AuthProvider({ children }) {
 
     setToken(userToken);
     setUser(userData);
-  };
-
-  // ==========================================
-  // LOGOUT
-  // ==========================================
-
-  const logout = () => {
-    localStorage.removeItem("userToken");
-
-    setToken(null);
-    setUser(null);
   };
 
   // ==========================================

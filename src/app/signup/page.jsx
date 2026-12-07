@@ -8,8 +8,7 @@ export const metadata = {
 };
 
 
-export default function Page() {
-
-  return <SignupPage />;
-
+export default async function Page({ searchParams }) {
+  const params = await searchParams;
+  return <SignupPage initialPhone={params?.phone || ""} redirectPath={params?.redirect || ""} />;
 }
