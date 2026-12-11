@@ -108,7 +108,8 @@ export default function DeliveryAddress({
   // =====================================
 
   useEffect(() => {
-    fetchAddresses();
+    const timer = window.setTimeout(fetchAddresses, 0);
+    return () => window.clearTimeout(timer);
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

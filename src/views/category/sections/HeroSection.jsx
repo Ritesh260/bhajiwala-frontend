@@ -11,7 +11,7 @@ export default function HeroSection({
   loading = false,
 }) {
   return (
-    <section className="relative overflow-hidden bg-[#F8FAF5] pt-32 lg:pt-40 pb-20 lg:pb-28">
+    <section className="relative overflow-hidden bg-[#F8FAF5] pt-40 lg:pt-40 pb-16 sm:pb-20 lg:pb-28">
       <div className="absolute top-0 right-0 w-[450px] h-[450px] bg-green-100 rounded-full blur-3xl opacity-70"></div>
       <div className="absolute bottom-0 left-0 w-[350px] h-[350px] bg-emerald-100 rounded-full blur-3xl opacity-70"></div>
 
@@ -33,7 +33,7 @@ export default function HeroSection({
               Browse Fresh Categories
             </span>
 
-            <h1 className="mt-7 text-5xl md:text-6xl lg:text-7xl font-extrabold leading-tight text-gray-900">
+            <h1 className="mt-7 text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold leading-tight text-gray-900">
               Find Every
               <span className="block text-green-600">Fresh Category</span>
             </h1>
@@ -91,7 +91,7 @@ export default function HeroSection({
           <div className="relative flex justify-center">
             <div className="">
               <Image 
-              className="relative w-[320px] sm:w-[420px] lg:w-[520px] aspect-square rounded-full  flex items-center justify-center p-6"
+              className="relative w-[min(82vw,320px)] sm:w-[420px] lg:w-[520px] aspect-square rounded-full  flex items-center justify-center p-6"
                 src="/images/category/category.png"
                 alt="Categories"
                 width={420}

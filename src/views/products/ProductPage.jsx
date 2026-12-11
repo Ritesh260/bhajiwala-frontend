@@ -104,7 +104,7 @@ export default function ProductsPage() {
     <>
       <HeroSection />
       <section className="bg-[#F8FAF5] py-20">
-        <div className="mx-auto max-w-7xl px-6">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <ProductsToolbar
             productCount={visibleProducts.length}
             loading={loading}

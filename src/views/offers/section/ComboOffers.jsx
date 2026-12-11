@@ -48,7 +48,8 @@ export default function ComboOffers() {
   };
 
   useEffect(() => {
-    fetchCombos();
+    const timer = window.setTimeout(fetchCombos, 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
   // =====================================
@@ -77,7 +78,7 @@ export default function ComboOffers() {
   // =====================================
 
   return (
-    <section className="bg-white py-24">
+    <section className="bg-white py-14 sm:py-20 lg:py-24">
       <div className="mx-auto max-w-7xl px-5">
 
         {/* HEADER */}

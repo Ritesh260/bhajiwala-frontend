@@ -15,7 +15,6 @@ import {
   Home,
   LayoutGrid,
   Tag,
-  LogOut,
   ChevronDown,
   Clock,
 } from "lucide-react";
@@ -33,7 +32,7 @@ export default function Header() {
   const pathname = usePathname();
   const router = useRouter();
 
-  const { user, loading, isAuthenticated, logout } = useAuth();
+  const { user, loading, isAuthenticated } = useAuth();
 
   useEffect(() => {
     let active = true;
@@ -51,7 +50,8 @@ export default function Header() {
 const fetchCartCount = useCallback(async () => {
   try {
     if (!isAuthenticated) {
-      setCartCount(0);
+      const resetTimer = window.setTimeout(() => setCartCount(0), 0);
+      return () => window.clearTimeout(resetTimer);
       return;
     }
 
@@ -82,11 +82,11 @@ const fetchCartCount = useCallback(async () => {
     if (loading) return;
 
     if (!isAuthenticated) {
-      setCartCount(0);
-      return;
+      const timer = window.setTimeout(() => setCartCount(0), 0);
+      return () => window.clearTimeout(timer);
     }
 
-    fetchCartCount();
+    const timer = window.setTimeout(fetchCartCount, 0);
 
     const handleCartUpdate = () => {
       fetchCartCount();
@@ -98,6 +98,7 @@ const fetchCartCount = useCallback(async () => {
     );
 
     return () => {
+      window.clearTimeout(timer);
       window.removeEventListener(
         "cartUpdated",
         handleCartUpdate
@@ -170,11 +171,6 @@ const fetchCartCount = useCallback(async () => {
   // LOGOUT
   // ==========================================
 
-  const handleLogout = () => {
-    logout();
-    setCartCount(0);
-    router.push("/login");
-  };
 
   // ==========================================
   // SEARCH
@@ -326,13 +322,13 @@ const fetchCartCount = useCallback(async () => {
 
             {/* DESKTOP NAVIGATION */}
 
-            <nav className="flex items-center gap-7 shrink-0">
+            <nav className="flex items-center gap-3 xl:gap-7 shrink-0">
 
               {navLinks.map((item) => (
                 <Link
                   key={item.name}
                   href={item.path}
-                  className={`font-medium transition whitespace-nowrap ${
+                  className={`text-sm xl:text-base font-medium transition whitespace-nowrap ${
                     isActive(item.path)
                       ? "text-green-600"
                       : "text-gray-700 hover:text-green-600"

@@ -51,7 +51,7 @@ export default function FAQSection() {
 
   return (
 
-    <section className="py-24 bg-[#F8FAF5]">
+    <section className="py-14 sm:py-20 lg:py-24 bg-[#F8FAF5]">
 
 
       <div className="max-w-5xl mx-auto px-5">
@@ -168,7 +168,7 @@ export default function FAQSection() {
 
 
                 <div
-                  className={`px-6 overflow-hidden transition-all duration-300 ${
+                  className={`px-4 sm:px-6 overflow-hidden transition-all duration-300 ${
                     isOpen
                     ? "max-h-40 pb-6"
                     : "max-h-0"

@@ -4,7 +4,7 @@ import { ArrowRight, BadgeCheck, Truck, Leaf } from "lucide-react";
 
 export default function CategoryBanner() {
   return (
-    <section className="py-24 bg-white">
+    <section className="py-14 sm:py-20 lg:py-24 bg-white">
 
       <div className="max-w-7xl mx-auto px-5">
 
@@ -106,7 +106,7 @@ export default function CategoryBanner() {
 
             <div className="relative flex justify-center">
 
-              <div className="relative w-[320px] sm:w-[420px] lg:w-[500px] aspect-square rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center">
+              <div className="relative w-[min(82vw,320px)] sm:w-[420px] lg:w-[500px] aspect-square rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center">
 
                 <Image
                   src="/images/categories/banner.png"
@@ -121,7 +121,7 @@ export default function CategoryBanner() {
 
               {/* Floating Badge */}
 
-              <div className="absolute top-8 left-0 hidden md:block bg-white rounded-2xl shadow-xl px-6 py-4">
+              <div className="absolute top-8 left-0 hidden md:block bg-white rounded-2xl shadow-xl px-4 sm:px-6 py-4">
 
                 <h3 className="text-3xl font-bold text-green-600">
                   100%
@@ -133,7 +133,7 @@ export default function CategoryBanner() {
 
               </div>
 
-              <div className="absolute bottom-8 right-0 hidden lg:block bg-white rounded-2xl shadow-xl px-6 py-4">
+              <div className="absolute bottom-8 right-0 hidden lg:block bg-white rounded-2xl shadow-xl px-4 sm:px-6 py-4">
 
                 <h3 className="text-3xl font-bold text-green-600">
                   Daily

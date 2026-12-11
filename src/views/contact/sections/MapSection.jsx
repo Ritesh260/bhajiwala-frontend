@@ -10,7 +10,7 @@ export default function MapSection() {
 
   return (
 
-    <section className="py-24 bg-white">
+    <section className="py-14 sm:py-20 lg:py-24 bg-white">
 
 
       <div className="max-w-7xl mx-auto px-5">
@@ -22,7 +22,7 @@ export default function MapSection() {
 
           {/* Map */}
 
-          <div className="rounded-[35px] overflow-hidden shadow-xl border border-gray-100 h-[450px]">
+          <div className="rounded-2xl sm:rounded-[35px] overflow-hidden shadow-xl border border-gray-100 h-[300px] sm:h-[380px] lg:h-[450px]">
 
 
             <iframe

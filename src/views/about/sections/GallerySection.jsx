@@ -25,8 +25,8 @@ export default function ShopGallerySection() {
   }, []);
 
   return (
-    <section className="bg-[#F8FAF5] py-24">
-      <div className="mx-auto max-w-7xl px-6">
+    <section className="bg-[#F8FAF5] py-14 sm:py-20 lg:py-24">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="mb-16 text-center">
           <span className="font-semibold uppercase tracking-[4px] text-green-600">
             Gallery

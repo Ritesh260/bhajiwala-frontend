@@ -51,7 +51,7 @@ export default function PaymentMethod() {
         </h4>
 
         <p className="text-sm text-gray-600 mt-2 leading-6">
-          You don't need to pay online. Pay the delivery person
+          You don&apos;t need to pay online. Pay the delivery person
           when your fresh vegetables arrive.
         </p>
       </div>

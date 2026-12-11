@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Leaf, Loader2 } from "lucide-react";
@@ -25,6 +25,10 @@ export default function SignupForm({ initialPhone = "", redirectPath = "" }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const otpInput = useRef(null);
+
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
   useEffect(() => {
     if (!cooldown) return undefined;

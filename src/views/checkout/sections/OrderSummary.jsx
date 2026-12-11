@@ -23,7 +23,8 @@ export default function OrderSummary({
   const [couponInput, setCouponInput] = useState("");
 
   useEffect(() => {
-    setCouponInput(appliedCoupon || "");
+    const timer = window.setTimeout(() => setCouponInput(appliedCoupon || ""), 0);
+    return () => window.clearTimeout(timer);
   }, [appliedCoupon]);
 
   const money = (value) =>

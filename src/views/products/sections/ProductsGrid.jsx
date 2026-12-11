@@ -28,7 +28,7 @@ export default function ProductsGrid({
         <button
           type="button"
           onClick={onRetry}
-          className="mt-5 rounded-xl bg-green-600 px-6 py-3 font-semibold text-white transition hover:bg-green-700"
+          className="mt-5 rounded-xl bg-green-600 px-4 sm:px-6 py-3 font-semibold text-white transition hover:bg-green-700"
         >
           Try Again
         </button>

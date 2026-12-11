@@ -5,7 +5,7 @@ import CategoryCardImage from "@/components/CategoryCardImage";
 
 export default function CategoriesGrid({ categories = [], loading = false }) {
   return (
-    <section className="bg-[#F8FAF5] py-24">
+    <section className="bg-[#F8FAF5] py-14 sm:py-20 lg:py-24">
       <div className="mx-auto max-w-7xl px-5">
         <div className="mb-14 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>

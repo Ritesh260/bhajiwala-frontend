@@ -2,9 +2,9 @@ import { Leaf, ShoppingBasket, Truck } from "lucide-react";
 
 export default function StorySection() {
   return (
-    <section className="py-24 bg-white">
+    <section className="py-14 sm:py-20 lg:py-24 bg-white">
 
-      <div className="max-w-7xl mx-auto px-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
 
         <div className="grid lg:grid-cols-2 gap-16 items-center">
 
@@ -18,7 +18,7 @@ export default function StorySection() {
 
               <div className="min-h-80 sm:min-h-105 rounded-3xl bg-linear-to-br from-green-100 to-green-200 flex items-center justify-center">
 
-                <div className="text-center px-6 py-8">
+                <div className="text-center px-4 sm:px-6 py-8">
 
                   <div className="text-7xl sm:text-8xl">
                     🥬🥕🍅🥔
@@ -72,7 +72,7 @@ export default function StorySection() {
 
             <p className="text-gray-600 text-lg leading-8 mt-6">
               We believe healthy food starts with fresh ingredients.
-              That's why quality, honesty and customer satisfaction
+              That&apos;s why quality, honesty and customer satisfaction
               are at the heart of everything we do.
             </p>
 

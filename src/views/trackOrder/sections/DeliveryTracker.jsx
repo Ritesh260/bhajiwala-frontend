@@ -8,7 +8,6 @@ import {
   Clock3,
   MapPin,
   Navigation,
-  PackageCheck,
   Truck,
 } from "lucide-react";
 

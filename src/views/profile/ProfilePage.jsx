@@ -13,7 +13,6 @@ import {
   Edit3,
   Plus,
   Trash2,
-  Star,
   Home,
   BriefcaseBusiness,
   MapPinned,
@@ -28,7 +27,6 @@ import {
   AlertCircle,
   ArrowLeft,
   Leaf,
-  RefreshCw,
   UploadCloud,
   ImagePlus,
 } from "lucide-react";
@@ -248,9 +246,11 @@ export default function ProfilePage() {
 
   useEffect(() => {
     if (user) {
-      loadAllData();
+      const timer = window.setTimeout(loadAllData, 0);
+      return () => window.clearTimeout(timer);
     }
-  }, [user]);
+    return undefined;
+  }, [user, loadAllData]);
 
   // =====================================
   // PROFILE INPUT
@@ -1060,7 +1060,7 @@ export default function ProfilePage() {
       <button
         type="submit"
         disabled={profileSaving || imageUploading || Boolean(selectedProfileFile)}
-        className="flex items-center gap-2 bg-green-600 text-white px-6 py-3 rounded-xl font-bold hover:bg-green-700 disabled:opacity-60"
+        className="flex items-center gap-2 bg-green-600 text-white px-4 sm:px-6 py-3 rounded-xl font-bold hover:bg-green-700 disabled:opacity-60"
       >
         {profileSaving ? (
           <Loader2 size={17} className="animate-spin" />
@@ -1088,7 +1088,7 @@ export default function ProfilePage() {
           setError("");
           setSuccess("");
         }}
-        className="px-6 py-3 rounded-xl border border-gray-200 text-gray-600 font-bold hover:bg-gray-50"
+        className="px-4 sm:px-6 py-3 rounded-xl border border-gray-200 text-gray-600 font-bold hover:bg-gray-50"
       >
         Cancel
       </button>
@@ -1242,7 +1242,7 @@ export default function ProfilePage() {
                       <button
                         type="submit"
                         disabled={addressSaving}
-                        className="flex items-center gap-2 bg-green-600 text-white px-6 py-3 rounded-xl font-bold hover:bg-green-700 disabled:opacity-60"
+                        className="flex items-center gap-2 bg-green-600 text-white px-4 sm:px-6 py-3 rounded-xl font-bold hover:bg-green-700 disabled:opacity-60"
                       >
                         {addressSaving ? (
                           <Loader2 size={17} className="animate-spin" />
@@ -1256,7 +1256,7 @@ export default function ProfilePage() {
                       <button
                         type="button"
                         onClick={() => setShowAddressForm(false)}
-                        className="px-6 py-3 rounded-xl border border-gray-200 text-gray-600 font-bold"
+                        className="px-4 sm:px-6 py-3 rounded-xl border border-gray-200 text-gray-600 font-bold"
                       >
                         Cancel
                       </button>

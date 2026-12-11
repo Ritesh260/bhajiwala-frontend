@@ -29,18 +29,18 @@ export default function OrderCTASection() {
             <div>
 
               <span className="inline-block bg-white/20 backdrop-blur-md text-white px-5 py-2 rounded-full">
-                🥬 Fresh Everyday
+                &#x1F96C; Fresh Everyday
               </span>
 
               <h2 className="text-3xl sm:text-4xl lg:text-6xl font-extrabold text-white mt-8 leading-tight">
-                Can't Find
+                Can&apos;t Find
                 <br />
                 Your Product?
               </h2>
 
               <p className="text-green-100 text-lg leading-8 mt-6 max-w-xl">
                 No worries! Contact us directly on WhatsApp or give us a call.
-                We'll arrange fresh vegetables and groceries for you at the
+                We&apos;ll arrange fresh vegetables and groceries for you at the
                 best price with quick doorstep delivery.
               </p>
 

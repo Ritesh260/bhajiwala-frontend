@@ -52,7 +52,8 @@ export default function SeasonalOffers() {
   };
 
   useEffect(() => {
-    fetchSeasonalOffers();
+    const timer = window.setTimeout(fetchSeasonalOffers, 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
   // =====================================
@@ -74,7 +75,7 @@ export default function SeasonalOffers() {
   // =====================================
 
   return (
-    <section className="bg-[#F8FAF5] py-24">
+    <section className="bg-[#F8FAF5] py-14 sm:py-20 lg:py-24">
       <div className="mx-auto max-w-7xl px-5">
 
         {/* HEADING */}

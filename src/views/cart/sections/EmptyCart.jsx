@@ -20,7 +20,7 @@ export default function EmptyCart() {
         </h1>
 
         <p className="mt-3 sm:mt-4 text-gray-600 text-sm sm:text-lg leading-7 sm:leading-8">
-          Looks like you haven't added any fresh vegetables yet.
+          Looks like you haven&apos;t added any fresh vegetables yet.
           Explore our products and fill your cart with healthy choices.
         </p>
 

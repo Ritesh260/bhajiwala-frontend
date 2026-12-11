@@ -13,7 +13,7 @@ export default function OrderCTASection() {
 
   return (
 
-    <section className="py-24 bg-white">
+    <section className="py-14 sm:py-20 lg:py-24 bg-white">
 
 
       <div className="max-w-7xl mx-auto px-5">
@@ -51,7 +51,7 @@ export default function OrderCTASection() {
 
               <h2 className="mt-8 text-4xl md:text-5xl lg:text-6xl font-extrabold text-white leading-tight">
 
-                Don't Miss
+                Don&apos;t Miss
 
                 <br />
 
@@ -63,7 +63,7 @@ export default function OrderCTASection() {
 
               <p className="mt-6 text-green-100 text-lg leading-8 max-w-xl">
 
-                Grab today's exclusive offers before they expire.
+                Grab today&apos;s exclusive offers before they expire.
                 Order fresh vegetables and groceries at the best prices.
 
               </p>

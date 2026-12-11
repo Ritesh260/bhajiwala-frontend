@@ -43,7 +43,7 @@ export default function FeaturedProducts() {
   }, []);
 
   return (
-    <section className="py-24 bg-[#F8FAF5]">
+    <section className="py-14 sm:py-20 lg:py-24 bg-[#F8FAF5]">
       <div className="max-w-7xl mx-auto px-5">
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-5 mb-14">
           <div>

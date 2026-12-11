@@ -22,7 +22,7 @@ import { cancelOrder, requestOrderRefund } from "@/api/order_apis";
 
 function TrackOrderSkeleton() {
   return (
-    <main className="min-h-screen bg-[#F8FAF5] pb-20 pt-28">
+    <main className="min-h-screen bg-[#F8FAF5] pb-20 pt-40 lg:pt-28">
       <div className="mx-auto max-w-7xl animate-pulse px-5">
         <div className="mx-auto mb-12 max-w-xl space-y-4 text-center">
           <div className="mx-auto h-8 w-36 rounded-full bg-gray-200" />
@@ -67,13 +67,17 @@ function TrackOrderContent() {
   const controllerRef = useRef(null);
   const socketRef = useRef(null);
 
-  orderRef.current = order;
+  useEffect(() => {
+    orderRef.current = order;
+  }, [order]);
 
   // SHOW DELIVERED SUCCESS MODAL
   useEffect(() => {
     if (order?.orderStatus === "Delivered") {
-      setShowDeliveredModal(true);
+      const timer = window.setTimeout(() => setShowDeliveredModal(true), 0);
+      return () => window.clearTimeout(timer);
     }
+    return undefined;
   }, [order?.orderStatus]);
 
   // FETCH ORDER
@@ -146,7 +150,8 @@ function TrackOrderContent() {
 
   // INITIAL FETCH
   useEffect(() => {
-    fetchOrder(true);
+    const timer = window.setTimeout(() => fetchOrder(true), 0);
+    return () => window.clearTimeout(timer);
 
     return () => {
       controllerRef.current?.abort();
@@ -163,8 +168,8 @@ function TrackOrderContent() {
 
     if (!token) {
       console.error("Customer authentication token not found");
-      setLiveConnected(false);
-      return;
+      const timer = window.setTimeout(() => setLiveConnected(false), 0);
+      return () => window.clearTimeout(timer);
     }
 
     const socketUrl = (
@@ -319,7 +324,7 @@ function TrackOrderContent() {
   // ERROR
   if (error && !order) {
     return (
-      <main className="min-h-screen bg-[#F8FAF5] pt-28 pb-20 flex items-center justify-center px-5">
+      <main className="min-h-screen bg-[#F8FAF5] pt-40 lg:pt-28 pb-20 flex items-center justify-center px-5">
         <div className="bg-white rounded-3xl shadow-sm p-8 text-center max-w-md w-full">
           <h2 className="text-2xl font-bold text-gray-900">
             Unable to Track Order
@@ -329,7 +334,7 @@ function TrackOrderContent() {
 
           <button
             onClick={() => fetchOrder(true)}
-            className="mt-6 bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-xl font-semibold"
+            className="mt-6 bg-green-600 hover:bg-green-700 text-white px-4 sm:px-6 py-3 rounded-xl font-semibold"
           >
             Try Again
           </button>
@@ -356,7 +361,7 @@ function TrackOrderContent() {
 
   return (
     <>
-      <main className="min-h-screen bg-[#F8FAF5] pt-28 pb-20">
+      <main className="min-h-screen bg-[#F8FAF5] pt-40 lg:pt-28 pb-20">
         <div className="max-w-7xl mx-auto px-5">
 
           {/* HEADER */}
@@ -477,7 +482,7 @@ function TrackOrderContent() {
 
           {/* REFRESH */}
           <div className="flex justify-center mt-8">
-            <div className="flex flex-wrap justify-center gap-3"><button onClick={handleManualRefresh} disabled={refreshing} className="bg-white border border-gray-200 hover:bg-gray-50 disabled:opacity-60 text-gray-700 px-6 py-3 rounded-xl font-semibold transition">{refreshing ? "Refreshing..." : "Refresh Order Status"}</button>{canCancelOrder && <button onClick={() => setShowCancelModal(true)} className="rounded-xl border border-red-200 bg-white px-6 py-3 font-semibold text-red-600 hover:bg-red-50">Cancel Order</button>}{["Delivered", "Cancelled"].includes(order.orderStatus) && order.paymentStatus === "Paid" && !order.refund && <button onClick={() => setShowRefundModal(true)} className="rounded-xl border border-purple-200 bg-white px-6 py-3 font-semibold text-purple-700 hover:bg-purple-50">Request refund review</button>}</div>
+            <div className="flex flex-wrap justify-center gap-3"><button onClick={handleManualRefresh} disabled={refreshing} className="bg-white border border-gray-200 hover:bg-gray-50 disabled:opacity-60 text-gray-700 px-4 sm:px-6 py-3 rounded-xl font-semibold transition">{refreshing ? "Refreshing..." : "Refresh Order Status"}</button>{canCancelOrder && <button onClick={() => setShowCancelModal(true)} className="rounded-xl border border-red-200 bg-white px-4 sm:px-6 py-3 font-semibold text-red-600 hover:bg-red-50">Cancel Order</button>}{["Delivered", "Cancelled"].includes(order.orderStatus) && order.paymentStatus === "Paid" && !order.refund && <button onClick={() => setShowRefundModal(true)} className="rounded-xl border border-purple-200 bg-white px-4 sm:px-6 py-3 font-semibold text-purple-700 hover:bg-purple-50">Request refund review</button>}</div>
           </div>
         </div>
       </main>

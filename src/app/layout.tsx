@@ -23,11 +23,11 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: "/icons/customer-icon.svg", type: "image/svg+xml" },
-      { url: "/icons/customer-192.png", sizes: "192x192", type: "image/png" },
-      { url: "/icons/customer-512.png", sizes: "512x512", type: "image/png" },
+      { url: "/favicon.png", sizes: "32x32", type: "image/png" },
+      { url: "/icons/bhajiwala-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/bhajiwala-512.png", sizes: "512x512", type: "image/png" },
     ],
-    apple: "/icons/customer-192.png",
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
 };
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Leaf, Loader2, ShieldCheck } from "lucide-react";
@@ -24,6 +24,10 @@ export default function LoginForm({ redirectPath = "" }) {
   const [seconds, setSeconds] = useState(0);
   const [otpExpiresIn, setOtpExpiresIn] = useState(0);
   const otpRef = useRef(null);
+
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
   useEffect(() => {
     if (seconds < 1) return undefined;

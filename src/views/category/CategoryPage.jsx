@@ -81,7 +81,8 @@ export default function CategoriesPage() {
   }, []);
 
   useEffect(() => {
-    loadCatalog();
+    const timer = window.setTimeout(loadCatalog, 0);
+    return () => window.clearTimeout(timer);
   }, [loadCatalog]);
 
   return (

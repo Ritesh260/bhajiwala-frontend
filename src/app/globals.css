@@ -4,6 +4,23 @@ html,
 body {
   overflow-x: hidden;
 }
+
+html {
+  min-width: 320px;
+  scroll-padding-top: 8rem;
+}
+
+img,
+video,
+iframe {
+  max-width: 100%;
+}
+
+@media (max-width: 1023px) {
+  footer {
+    margin-bottom: calc(65px + env(safe-area-inset-bottom));
+  }
+}
 @keyframes delivery {
   0% {
     transform: translateX(20px);

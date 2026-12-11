@@ -53,7 +53,8 @@ export default function TodayOffers() {
   };
 
   useEffect(() => {
-    fetchTodayOffers();
+    const timer = window.setTimeout(fetchTodayOffers, 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
   // =====================================
@@ -109,7 +110,7 @@ export default function TodayOffers() {
   // =====================================
 
   return (
-    <section id="offers" className="bg-white py-24">
+    <section id="offers" className="bg-white py-14 sm:py-20 lg:py-24">
       <div className="mx-auto max-w-7xl px-5">
 
         {/* HEADER */}
@@ -121,7 +122,7 @@ export default function TodayOffers() {
             </span>
 
             <h2 className="mt-3 text-4xl font-bold text-gray-900 lg:text-5xl">
-              Today's Best Offers
+              Today&apos;s Best Offers
             </h2>
 
             <p className="mt-4 max-w-xl leading-7 text-gray-600">

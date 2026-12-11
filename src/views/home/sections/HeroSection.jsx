@@ -5,7 +5,7 @@ import { ArrowRight, ShoppingBag, Star } from "lucide-react";
 export default function HeroSection() {
   return (
     <section className="bg-[#F8FAF5] pt-48 md:pt-36 pb-24">
-      <div className="max-w-7xl mx-auto px-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
 
         <div className="grid lg:grid-cols-2 gap-14 items-center">
 
@@ -19,7 +19,7 @@ export default function HeroSection() {
 
             </span>
 
-            <h1 className="text-5xl lg:text-7xl font-extrabold text-gray-900 leading-tight mt-7">
+            <h1 className="text-4xl sm:text-5xl lg:text-7xl font-extrabold text-gray-900 leading-tight mt-7">
 
               Fresh From
               <span className="block text-green-600">
@@ -85,7 +85,7 @@ export default function HeroSection() {
           <div className="relative flex justify-center">
                       <div className="">
                         <Image 
-                        className="relative w-[320px] sm:w-[420px] lg:w-[520px] aspect-square rounded-full  flex items-center justify-center p-6"
+                        className="relative w-[min(82vw,320px)] sm:w-[420px] lg:w-[520px] aspect-square rounded-full  flex items-center justify-center p-6"
                           src="/images/hero/hero.png"
                           alt="About"
                           width={420}
@@ -95,19 +95,19 @@ export default function HeroSection() {
                         />
                       </div>
 
-            <div className="absolute top-10 -left-8 bg-white shadow-xl rounded-2xl px-6 py-4">
+            <div className="absolute top-10 -left-8 hidden sm:block bg-white shadow-xl rounded-2xl px-4 sm:px-6 py-4">
 
               🌿 Farm Fresh
 
             </div>
 
-            <div className="absolute bottom-10 -right-8 bg-white shadow-xl rounded-2xl px-6 py-4">
+            <div className="absolute bottom-10 -right-8 hidden sm:block bg-white shadow-xl rounded-2xl px-4 sm:px-6 py-4">
 
               🚚 Fast Delivery
 
             </div>
 
-            <div className="absolute bottom-40 -left-10 bg-white shadow-xl rounded-2xl px-6 py-4">
+            <div className="absolute bottom-40 -left-10 hidden sm:block bg-white shadow-xl rounded-2xl px-4 sm:px-6 py-4">
 
               💰 Best Prices
 

@@ -77,7 +77,8 @@ export default function WishlistPage() {
       return;
     }
 
-    fetchWishlist();
+    const timer = window.setTimeout(fetchWishlist, 0);
+    return () => window.clearTimeout(timer);
   }, [authLoading, isAuthenticated, router, fetchWishlist]);
 
   // Remove one product

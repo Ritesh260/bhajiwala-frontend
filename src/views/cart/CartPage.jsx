@@ -56,7 +56,8 @@ export default function CartPage() {
       return;
     }
 
-    fetchCart();
+    const timer = window.setTimeout(fetchCart, 0);
+    return () => window.clearTimeout(timer);
   }, [authLoading, isAuthenticated, router, fetchCart]);
 
   // Update header cart count
@@ -106,7 +107,7 @@ export default function CartPage() {
 
   if (authLoading || loading) {
     return (
-      <main className="min-h-screen bg-[#F8FAF5] pt-32 pb-20">
+      <main className="min-h-screen bg-[#F8FAF5] pt-40 lg:pt-32 pb-20">
         <div className="max-w-7xl mx-auto px-5">
           <div className="animate-pulse space-y-6">
             <div className="h-10 w-64 rounded-xl bg-gray-200" />
@@ -152,7 +153,7 @@ export default function CartPage() {
 
   if (error) {
     return (
-      <main className="min-h-screen bg-[#F8FAF5] pt-32 pb-20">
+      <main className="min-h-screen bg-[#F8FAF5] pt-40 lg:pt-32 pb-20">
         <div className="max-w-7xl mx-auto px-5 text-center">
           <p className="text-red-500 font-semibold">{error}</p>
 
@@ -161,7 +162,7 @@ export default function CartPage() {
               setLoading(true);
               fetchCart();
             }}
-            className="mt-5 bg-green-600 text-white px-6 py-3 rounded-xl"
+            className="mt-5 bg-green-600 text-white px-4 sm:px-6 py-3 rounded-xl"
           >
             Try Again
           </button>
@@ -176,10 +177,10 @@ export default function CartPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#F8FAF5] pt-32 pb-20">
+    <main className="min-h-screen bg-[#F8FAF5] pt-40 lg:pt-32 pb-20">
       <div className="max-w-7xl mx-auto px-5">
 
-        <h1 className="text-4xl lg:text-5xl font-bold text-gray-900 mb-10">
+        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 mb-8 sm:mb-10">
           Your Shopping Cart
           <span className="block text-green-600">
             Fresh Picks 🥬

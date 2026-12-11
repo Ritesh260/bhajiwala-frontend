@@ -194,7 +194,7 @@ export default function ProductCard({ product }) {
 
       {/* PRODUCT IMAGE */}
 
-      <div className="relative h-64 bg-[#F8FAF5] flex items-center justify-center overflow-hidden">
+      <div className="relative h-48 sm:h-56 lg:h-64 bg-[#F8FAF5] flex items-center justify-center overflow-hidden">
 
         <span className="absolute top-4 left-4 bg-green-600 text-white text-xs font-medium px-3 py-1 rounded-full z-10">
           {isOutOfStock
@@ -250,7 +250,7 @@ export default function ProductCard({ product }) {
 
       {/* PRODUCT CONTENT */}
 
-      <div className="p-6">
+      <div className="p-4 sm:p-5 lg:p-6">
 
         <p className="text-sm text-green-600 font-semibold">
           {typeof product?.category === "string"
@@ -260,7 +260,7 @@ export default function ProductCard({ product }) {
 
         <Link
           href={`/products/${product?.slug}`}
-          className="block mt-2 text-xl font-bold text-gray-900 hover:text-green-600 transition"
+          className="block mt-2 text-lg sm:text-xl font-bold text-gray-900 hover:text-green-600 transition break-words"
         >
           {product?.name}
         </Link>
@@ -288,7 +288,7 @@ export default function ProductCard({ product }) {
           <div className="flex items-end justify-between">
 
             <div>
-              <h3 className="text-3xl font-bold text-gray-900">
+              <h3 className="text-2xl sm:text-3xl font-bold text-gray-900">
                 ₹{displayPrice}
               </h3>
               {originalPrice > Number(displayPrice) && (
@@ -309,7 +309,7 @@ export default function ProductCard({ product }) {
               onClick={handleAddToCart}
               disabled={loading || cartLoading || isOutOfStock}
               aria-label={`Add ${product?.name || "product"} to cart`}
-              className="bg-green-600 hover:bg-green-700 text-white w-14 h-14 rounded-2xl flex items-center justify-center transition disabled:opacity-50 disabled:cursor-not-allowed"
+              className="bg-green-600 hover:bg-green-700 text-white w-12 h-12 sm:w-14 sm:h-14 shrink-0 rounded-2xl flex items-center justify-center transition disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {cartLoading ? (
                 <span className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />

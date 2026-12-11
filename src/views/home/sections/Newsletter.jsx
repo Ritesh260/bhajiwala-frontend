@@ -3,9 +3,9 @@ import { ArrowRight, PhoneCall } from "lucide-react";
 
 export default function Newsletter() {
   return (
-    <section className="py-24 bg-[#F8FAF5]">
+    <section className="py-14 sm:py-20 lg:py-24 bg-[#F8FAF5]">
 
-      <div className="max-w-7xl mx-auto px-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
 
         <div className="rounded-[40px] bg-gradient-to-r from-green-700 via-green-600 to-green-500 px-10 lg:px-20 py-16">
 

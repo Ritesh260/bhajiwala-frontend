@@ -98,7 +98,7 @@ export default function CheckoutPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#F8FAF5] pt-28 pb-20">
+    <main className="min-h-screen bg-[#F8FAF5] pt-40 lg:pt-28 pb-20">
       <div className="max-w-7xl mx-auto px-5">
 
         {/* PAGE HEADING */}
@@ -108,7 +108,7 @@ export default function CheckoutPage() {
             Secure Checkout
           </span>
 
-          <h1 className="mt-5 text-4xl lg:text-5xl font-bold text-gray-900">
+          <h1 className="mt-5 text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900">
             Complete Your Order
           </h1>
 

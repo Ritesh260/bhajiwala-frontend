@@ -3,9 +3,9 @@ import { PhoneCall, ShoppingCart } from "lucide-react";
 
 export default function OrderCTASection() {
   return (
-    <section className="py-24 bg-white">
+    <section className="py-14 sm:py-20 lg:py-24 bg-white">
 
-      <div className="max-w-7xl mx-auto px-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
 
         <div className="rounded-[40px] bg-linear-to-r from-green-700 via-green-600 to-green-500 p-12 lg:p-20">
 

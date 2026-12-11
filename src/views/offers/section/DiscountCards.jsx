@@ -53,7 +53,8 @@ export default function DiscountCards() {
   };
 
   useEffect(() => {
-    fetchCoupons();
+    const timer = window.setTimeout(fetchCoupons, 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
   // =====================================
@@ -151,7 +152,7 @@ export default function DiscountCards() {
   };
 
   return (
-    <section className="bg-[#F8FAF5] py-24">
+    <section className="bg-[#F8FAF5] py-14 sm:py-20 lg:py-24">
       <div className="mx-auto max-w-7xl px-5">
 
         {/* HEADING */}

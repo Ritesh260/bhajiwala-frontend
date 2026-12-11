@@ -8,7 +8,7 @@ export default function HeroSection() {
       <div className="absolute top-0 right-0 w-[450px] h-[450px] bg-green-100 rounded-full blur-3xl opacity-70"></div>
       <div className="absolute bottom-0 left-0 w-[350px] h-[350px] bg-emerald-100 rounded-full blur-3xl opacity-70"></div>
 
-      <div className="relative max-w-7xl mx-auto px-6">
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6">
         <div className="flex flex-wrap items-center gap-2 text-gray-500 mb-8">
           <Link href="/" className="hover:text-green-700 transition">
             Home
@@ -26,7 +26,7 @@ export default function HeroSection() {
               100% Farm Fresh Vegetables
             </span>
 
-            <h1 className="text-4xl sm:text-5xl lg:text-7xl font-extrabold text-gray-900 leading-tight mt-8">
+            <h1 className="text-4xl sm:text-4xl sm:text-5xl lg:text-7xl font-extrabold text-gray-900 leading-tight mt-8">
               Fresh Vegetables
               <span className="block text-green-600">Delivered Daily</span>
             </h1>
@@ -72,7 +72,7 @@ export default function HeroSection() {
           <div className="relative flex justify-center">
                                 <div className="">
                                   <Image 
-                                  className="relative w-[320px] sm:w-[420px] lg:w-[520px] aspect-square rounded-full  flex items-center justify-center p-6"
+                                  className="relative w-[min(82vw,320px)] sm:w-[420px] lg:w-[520px] aspect-square rounded-full  flex items-center justify-center p-6"
                                     src="/images/producthero.png"
                                     alt="About"
                                     width={420}
@@ -88,7 +88,7 @@ export default function HeroSection() {
               <p className="text-sm text-gray-500">Arrives Every Morning</p>
             </div>
 
-            <div className="hidden lg:absolute bottom-8 right-0 bg-white rounded-3xl shadow-xl px-6 py-5 border border-gray-100">
+            <div className="hidden lg:absolute bottom-8 right-0 bg-white rounded-3xl shadow-xl px-4 sm:px-6 py-5 border border-gray-100">
               <h3 className="text-4xl font-bold text-green-600">100%</h3>
               <p className="text-gray-500">Organic Quality</p>
             </div>

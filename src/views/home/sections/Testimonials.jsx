@@ -26,8 +26,8 @@ const testimonials = [
 
 export default function Testimonials() {
   return (
-    <section className="py-24 bg-white">
-      <div className="max-w-7xl mx-auto px-6">
+    <section className="py-14 sm:py-20 lg:py-24 bg-white">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
 
         <div className="text-center mb-16">
 
@@ -65,7 +65,7 @@ export default function Testimonials() {
               </div>
 
               <p className="text-gray-600 leading-7">
-                "{item.review}"
+                &quot;{item.review}&quot;
               </p>
 
               <div className="flex items-center gap-4 mt-8">

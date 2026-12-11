@@ -2,9 +2,9 @@ import { Target, Eye, HeartHandshake, ShieldCheck } from "lucide-react";
 
 export default function MissionVisionSection() {
   return (
-    <section className="py-24 bg-[#F8FAF5]">
+    <section className="py-14 sm:py-20 lg:py-24 bg-[#F8FAF5]">
 
-      <div className="max-w-7xl mx-auto px-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
 
         {/* Heading */}
 

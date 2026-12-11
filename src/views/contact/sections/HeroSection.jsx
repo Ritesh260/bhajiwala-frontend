@@ -47,10 +47,10 @@ export default function HeroSection() {
 
 
 
-            <h1 className="mt-7 text-5xl md:text-6xl lg:text-7xl font-extrabold text-gray-900 leading-tight">
+            <h1 className="mt-7 text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold text-gray-900 leading-tight">
 
 
-              We're Here
+              We&apos;re Here
 
               <span className="block text-green-600">
                 To Help You
@@ -182,7 +182,7 @@ export default function HeroSection() {
           <div className="relative flex justify-center">
 
 
-            <div className="relative w-[320px] sm:w-[420px] lg:w-[520px] aspect-square rounded-full bg-green-100 flex items-center justify-center">
+            <div className="relative w-[min(82vw,320px)] sm:w-[420px] lg:w-[520px] aspect-square rounded-full bg-green-100 flex items-center justify-center">
 
 
               <Image

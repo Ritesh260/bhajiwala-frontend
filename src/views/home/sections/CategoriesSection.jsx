@@ -30,8 +30,8 @@ export default function CategoriesSection() {
   }, []);
 
   return (
-    <section className="bg-white py-24">
-      <div className="mx-auto max-w-7xl px-6">
+    <section className="bg-white py-14 sm:py-20 lg:py-24">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="mb-14 flex items-center justify-between">
           <div>
             <span className="font-semibold uppercase tracking-wider text-green-600">Categories</span>
