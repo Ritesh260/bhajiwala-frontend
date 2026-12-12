@@ -7,10 +7,10 @@ export default function LoginPage({ redirectPath = "" }) {
 
   return (
 
-    <main className="min-h-screen bg-[#F8FAF5] pt-40 lg:pt-28 pb-20">
+    <main className="min-h-screen bg-[#F8FAF5] pt-[calc(env(safe-area-inset-top)+1.5rem)] md:pt-40 lg:pt-28 pb-[calc(env(safe-area-inset-bottom)+1.5rem)] md:pb-20">
 
 
-      <div className="max-w-7xl mx-auto px-5">
+      <div className="max-w-7xl mx-auto w-full px-4 md:px-5">
 
 
         <div className="grid lg:grid-cols-2 gap-12 items-center">
@@ -33,7 +33,7 @@ export default function LoginPage({ redirectPath = "" }) {
 
           {/* Right */}
 
-          <div className="flex justify-center">
+          <div className="flex w-full min-w-0 justify-center">
 
 
             <LoginForm redirectPath={redirectPath} />

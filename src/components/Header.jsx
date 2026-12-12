@@ -33,6 +33,9 @@ export default function Header() {
   const router = useRouter();
 
   const { user, loading, isAuthenticated } = useAuth();
+  const hideMobileAuthChrome =
+    (pathname === "/login" || pathname === "/signup") &&
+    (loading || !isAuthenticated);
 
   useEffect(() => {
     let active = true;
@@ -208,7 +211,7 @@ const fetchCartCount = useCallback(async () => {
           scrolled
             ? "bg-white/95 backdrop-blur-xl shadow-md"
             : "bg-[#F8FAF5]"
-        }`}
+        } ${hideMobileAuthChrome ? "max-md:hidden" : ""}`}
       >
         <div className="w-full px-4 lg:px-6">
 
@@ -452,7 +455,7 @@ const fetchCartCount = useCallback(async () => {
 
       {/* ================= MOBILE BOTTOM NAVIGATION ================= */}
 
-      <nav className="lg:hidden fixed bottom-0 left-0 w-full z-50 bg-white border-t border-gray-200 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+      <nav className={`lg:hidden fixed bottom-0 left-0 w-full z-50 bg-white border-t border-gray-200 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] ${hideMobileAuthChrome ? "max-md:hidden" : ""}`}>
 
         <div className="grid grid-cols-5 items-center h-[65px] px-2 pb-[env(safe-area-inset-bottom)]">
 

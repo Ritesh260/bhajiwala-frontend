@@ -1,34 +1,28 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import SplashScreen from "@/views/splash/SplashScreen";
 
 export default function SplashWrapper() {
-  const [visible, setVisible] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    try {
-      if (sessionStorage.getItem("bhajiwala-splash") !== "complete") {
-        const timer = window.setTimeout(() => setVisible(true), 0);
-        return () => window.clearTimeout(timer);
-      }
-    } catch {
-      // Storage may be unavailable in private browsing; the splash still exits once.
-      const timer = window.setTimeout(() => setVisible(true), 0);
-      return () => window.clearTimeout(timer);
+    const hasVisited = sessionStorage.getItem("bhajiwala-splash");
+
+    if (hasVisited) {
+      setLoading(false);
+      return;
     }
-    return undefined;
+
+    const timer = setTimeout(() => {
+      sessionStorage.setItem("bhajiwala-splash", "true");
+      setLoading(false);
+    }, 2500);
+
+    return () => clearTimeout(timer);
   }, []);
 
-  const finishSplash = useCallback(() => {
-    try {
-      sessionStorage.setItem("bhajiwala-splash", "complete");
-    } catch {
-      // The in-memory state still prevents the splash from repeating on navigation.
-    }
-    setVisible(false);
-  }, []);
+  if (!loading) return null;
 
-  if (!visible) return null;
-  return <SplashScreen onComplete={finishSplash} />;
+  return <SplashScreen />;
 }

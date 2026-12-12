@@ -1,124 +1,107 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import Lottie from "lottie-react";
+import {
+  Leaf,
+  Carrot,
+  Apple,
+  Sprout,
+  Salad,
+} from "lucide-react";
 
-const ANIMATION_URL = "/animations/delivery-rider.json";
-const LOGO_URL = "/icons/app-icon.png";
-const NOOP = () => {};
-
-export default function SplashScreen({ onComplete = NOOP }) {
-  const [animationData, setAnimationData] = useState(null);
-  const [stage, setStage] = useState("logo");
-  const [reducedMotion, setReducedMotion] = useState(false);
-  const completed = useRef(false);
-
-  const finishAnimation = useCallback(() => {
-    setStage((current) => (current === "rider" ? "leaving" : current));
-  }, []);
-
-  useEffect(() => {
-    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const initializeMotion = window.setTimeout(
-      () => setReducedMotion(motionQuery.matches),
-      0
-    );
-    const updateMotion = (event) => setReducedMotion(event.matches);
-    motionQuery.addEventListener?.("change", updateMotion);
-    return () => {
-      window.clearTimeout(initializeMotion);
-      motionQuery.removeEventListener?.("change", updateMotion);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (stage !== "logo") return undefined;
-    const timer = window.setTimeout(() => setStage("rider"), 1500);
-    return () => window.clearTimeout(timer);
-  }, [stage]);
-
-  useEffect(() => {
-    if (stage !== "rider" || reducedMotion) return undefined;
-
-    let cancelled = false;
-    fetch(ANIMATION_URL)
-      .then((response) => {
-        if (!response.ok) throw new Error("Unable to load rider animation");
-        return response.json();
-      })
-      .then((data) => {
-        if (!cancelled) setAnimationData(data);
-      })
-      .catch((error) => {
-        if (cancelled) return;
-        console.error("Failed to load delivery rider animation:", error);
-        finishAnimation();
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [finishAnimation, reducedMotion, stage]);
-
-  useEffect(() => {
-    if (stage !== "rider" || !reducedMotion) return undefined;
-    const timer = window.setTimeout(() => setStage("leaving"), 0);
-    return () => window.clearTimeout(timer);
-  }, [reducedMotion, stage]);
-
-  useEffect(() => {
-    if (stage !== "leaving" || completed.current) return undefined;
-    const timer = window.setTimeout(() => {
-      completed.current = true;
-      onComplete();
-    }, reducedMotion ? 0 : 500);
-    return () => window.clearTimeout(timer);
-  }, [onComplete, reducedMotion, stage]);
-
+export default function SplashScreen() {
   return (
-    <section
-      aria-label="BhajiWala welcome animation"
-      aria-live="polite"
-      className={`fixed inset-0 z-[9999] flex items-center justify-center overflow-hidden bg-[#fbfdf9] transition-opacity duration-500 ${stage === "leaving" ? "opacity-0" : "opacity-100"}`}
-    >
-      {stage === "logo" && (
-        <img
-          src={LOGO_URL}
-          alt="BhajiWala"
-          className={`absolute inset-0 h-full w-full object-cover object-center ${reducedMotion ? "" : "animate-logo-fade-in"}`}
-        />
-      )}
+    <main className="fixed inset-0 z-[9999] bg-white flex items-center justify-center overflow-hidden">
 
-      {stage === "rider" && !reducedMotion && (
-        <div
-          className="h-64 w-64 max-w-[75vw] sm:h-80 sm:w-80"
-          aria-hidden="true"
-        >
-          {animationData ? (
-            <Lottie
-              animationData={animationData}
-              autoplay
-              loop={false}
-              onComplete={finishAnimation}
-              className="h-full w-full"
-              rendererSettings={{ preserveAspectRatio: "xMidYMid meet" }}
+      {/* Background Decorations */}
+
+      <Carrot
+        size={80}
+        className="absolute top-12 left-12 text-green-100 rotate-12"
+      />
+
+      <Apple
+        size={70}
+        className="absolute top-20 right-16 text-green-100 -rotate-12"
+      />
+
+      <Sprout
+        size={90}
+        className="absolute bottom-16 left-20 text-green-100 rotate-6"
+      />
+
+      <Salad
+        size={75}
+        className="absolute bottom-16 right-20 text-green-100 -rotate-12"
+      />
+
+      {/* Soft Background Circle */}
+
+      <div className="absolute w-96 h-96 rounded-full bg-green-50 blur-3xl"></div>
+
+      {/* Content */}
+
+      <div className="relative z-10 flex flex-col items-center px-6 text-center">
+
+        {/* Logo */}
+
+        <div className="relative">
+
+          <div className="absolute inset-0 rounded-full bg-green-200 blur-xl opacity-60 animate-pulse"></div>
+
+          <div className="relative w-28 h-28 rounded-full bg-gradient-to-br from-green-500 to-emerald-600 shadow-2xl flex items-center justify-center">
+
+            <Leaf
+              size={60}
+              className="text-white"
             />
-          ) : (
-            <div className="h-full w-full" />
-          )}
-        </div>
-      )}
 
-      <style jsx>{`
-        @keyframes logo-fade-in {
-          from { opacity: 0; }
-          to { opacity: 1; }
-        }
-        .animate-logo-fade-in { animation: logo-fade-in 600ms ease-out both; }
-        @media (prefers-reduced-motion: reduce) {
-          .animate-logo-fade-in { animation: none; }
-        }
-      `}</style>
-    </section>
+          </div>
+
+        </div>
+
+        {/* Brand */}
+
+        <h1 className="mt-10 text-5xl md:text-6xl font-extrabold tracking-tight">
+
+          <span className="text-gray-900">
+            Bhaji
+          </span>
+
+          <span className="text-green-600">
+            Wala
+          </span>
+
+        </h1>
+
+        {/* Tagline */}
+
+        <p className="mt-4 text-gray-500 text-lg max-w-md leading-8">
+          Fresh vegetables delivered directly
+          from the farm to your doorstep.
+        </p>
+
+        {/* Loading Bar */}
+
+        <div className="mt-12 w-72 h-3 rounded-full bg-green-100 overflow-hidden">
+
+          <div className="h-full rounded-full bg-gradient-to-r from-green-500 to-emerald-500 animate-loading"></div>
+
+        </div>
+
+        {/* Loading Text */}
+
+        <p className="mt-5 text-sm font-semibold tracking-[5px] text-green-600 uppercase">
+          Loading...
+        </p>
+
+        {/* Bottom Text */}
+
+        <p className="mt-10 text-xs text-gray-400">
+          Powered by BhajiWala
+        </p>
+
+      </div>
+
+    </main>
   );
 }
